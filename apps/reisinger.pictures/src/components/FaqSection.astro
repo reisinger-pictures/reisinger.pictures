@@ -1,53 +1,36 @@
 ---
-import { resolvePriceTokens } from "../data/price-display";
+import { getCollection } from "astro:content";
+
+import { type FaqCategory, sortFaqEntries } from "../data/faq";
+import FaqDeepLink from "./FaqDeepLink.astro";
+import FaqList from "./FaqList.astro";
+import FaqSchema from "./FaqSchema.astro";
 
 interface Props {
-  items: { question: string; answer: string }[];
+  category: FaqCategory;
   heading?: string;
 }
 
-const { items: rawItems, heading = "Häufige Fragen" } = Astro.props;
+const { category, heading = "Häufige Fragen" } = Astro.props;
 
-// FAQ answers are plain strings (frontmatter or inline MDX arrays). Resolve
-// `{{price:...}}` placeholders here so both the visible text and the FAQPage
-// JSON-LD always carry the current portal-derived amount.
-const items = rawItems.map(({ question, answer }) => ({
-  question,
-  answer: resolvePriceTokens(answer)
+// The category ids mirror the offer ids, so every offer page embeds exactly the
+// questions that belong to it (see `rules/20-faq-collection.md`).
+// The rendered list and its deep links stay on this page — no second copy.
+const entries = sortFaqEntries(await getCollection("faqs", ({ data }) => data.category === category));
+const items = entries.map((entry) => ({
+  id: entry.id,
+  question: entry.data.question,
+  answer: entry.body ?? ""
 }));
-
-const faqPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: items.map(({ question, answer }) => ({
-    "@type": "Question",
-    name: question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: answer
-    }
-  }))
-};
-
-const faqPageJson = JSON.stringify(faqPageSchema);
 ---
 
-<section class="not-prose mt-16" aria-labelledby="faq-heading">
-  <h2 id="faq-heading" class="m-0 mb-8 text-left! text-2xl font-semibold md:text-3xl">{heading}</h2>
+{entries.length > 0 && (
+  <section class="not-prose mt-16" aria-labelledby="faq-heading">
+    <h2 id="faq-heading" class="m-0 mb-8 text-left! text-2xl font-semibold md:text-3xl">{heading}</h2>
 
-  <div class="space-y-3">
-    {items.map(({ question, answer }) => (
-      <details class="group border border-base-300 rounded-xl overflow-hidden">
-        <summary class="flex items-center justify-between gap-4 px-4 py-3 bg-base-200/50 cursor-pointer text-base font-semibold text-base-content hover:bg-base-200 transition-colors">
-          <span>{question}</span>
-          <span aria-hidden="true" class="text-base-content/40 group-open:rotate-180 transition-transform text-xs">&#x25BC;</span>
-        </summary>
-        <div class="px-4 py-4 text-sm leading-relaxed text-base-content/80">
-          <p class="m-0">{answer}</p>
-        </div>
-      </details>
-    ))}
-  </div>
-</section>
+    <FaqList items={items} />
 
-<script type="application/ld+json" is:inline set:html={faqPageJson} />
+    <FaqSchema entries={entries} />
+    <FaqDeepLink />
+  </section>
+)}

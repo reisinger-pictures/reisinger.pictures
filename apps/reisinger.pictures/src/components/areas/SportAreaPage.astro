@@ -32,7 +32,7 @@ interface Props {
 // H1 of the page; closing sections follow the released sport-area proposal.
 
 const { entry, reviews: categoryReviews, relatedPosts, portfolioPrefix, heading, showDate } = Astro.props;
-const { id: slug, data: { name, seoTitle, description, testimonials, images, heroImage, faq } } = entry;
+const { id: slug, data: { name, seoTitle, description, testimonials, images, heroImage } } = entry;
 const reviewSlugs: string[] | undefined = testimonials?.map(e => e.id);
 const { Content } = await render(entry);
 const showPressLinks = slug === "sport" || [
@@ -83,7 +83,7 @@ const createData: SchemaCreationFunction = (o, me, _, url) => {
 
   <Content />
 
-  {faq && <FaqSection items={faq} />}
+  {slug === "sport" && <FaqSection category="sport" />}
 
   <AreaRelatedPosts posts={relatedPosts} portfolioPrefix={portfolioPrefix} heading={heading} showDate={showDate} />
 

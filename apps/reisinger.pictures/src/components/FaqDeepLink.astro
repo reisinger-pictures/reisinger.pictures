@@ -1,0 +1,34 @@
+---
+// Opens the `<details>` targeted by a FAQ deep link
+// (e.g. `/shootings/beauty/#faq-beauty-was-kostet`). The browser scrolls to the
+// element, but a closed
+// `<details>` hides its answer, so the hash handler has to open it explicitly.
+// Dependency-free and registered for both the initial load and view-transition
+// navigations.
+---
+
+<script is:inline>
+  (() => {
+    const openFromHash = () => {
+      const hash = window.location.hash;
+      if (!hash.startsWith("#") || hash.length < 2) return;
+
+      let id;
+      try {
+        id = decodeURIComponent(hash.slice(1));
+      } catch {
+        return;
+      }
+
+      const target = document.getElementById(id);
+      if (!(target instanceof HTMLDetailsElement)) return;
+
+      target.open = true;
+      target.scrollIntoView({ block: "start" });
+    };
+
+    document.addEventListener("astro:page-load", openFromHash);
+    window.addEventListener("hashchange", openFromHash);
+    if (document.readyState !== "loading") openFromHash();
+  })();
+</script>

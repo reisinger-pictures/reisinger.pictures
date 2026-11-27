@@ -23,15 +23,15 @@ are hydrated islands.
 
 ## FAQ answers
 
-FAQ answers are plain strings (frontmatter `faq` or inline `FaqSection` items),
-so components cannot be embedded. Use tokens instead:
+FAQ answers are plain Markdown strings in the `faqs` content collection
+(`rules/20-faq-collection.md`), so components cannot be embedded. Use tokens instead:
 
 | Token | Amount |
 | --- | --- |
 | `{{price:standard:richtwert}}` | Standard example (1 h / 15 images / outdoor) |
 | `{{price:flex:ab}}` | Flex entry price (website only) |
 
-`src/components/FaqSection.astro` resolves them through
+`renderFaqAnswer` / `faqAnswerText` in `src/data/faq.ts` resolve them through
 `src/data/price-display.ts` before rendering **and** before writing the
 `FAQPage` JSON-LD, so visible text and structured data always carry the same
 current amount. Unknown tokens throw — no `{{...}}` may ever ship.

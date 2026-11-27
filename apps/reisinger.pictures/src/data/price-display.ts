@@ -12,8 +12,8 @@ import { flexEntry, flexEntryPrice, standardExample, standardExamplePrice } from
  * FAQs, JSON-LD and the calculator can never drift apart.
  *
  * `Price.tsx` renders these values for MDX prose; `resolvePriceTokens`
- * resolves them inside plain-string FAQ answers (frontmatter and inline
- * `FaqSection` items), including the text emitted into FAQPage JSON-LD.
+ * resolves them inside the plain-string answers of the `faqs` collection
+ * (`rules/20-faq-collection.md`), including the text emitted into FAQPage JSON-LD.
  */
 
 export type PricingLocation = "indoor" | "outdoor";

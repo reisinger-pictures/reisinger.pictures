@@ -2,6 +2,7 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection, reference } from "astro:content";
 
+import { FAQ_CATEGORY_IDS } from "./data/faq";
 import { PORTFOLIO_TAGS } from "./data/portfolio-tags";
 
 const portfolio = defineCollection({
@@ -67,8 +68,7 @@ const shootingAreaSchema = z.object({
   priority: z.number().optional().default(9999),
   testimonials: z.array(reference("testimonials")).optional(),
   images: z.array(z.string()),
-  heroImage: z.string().optional(),
-  faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional()
+  heroImage: z.string().optional()
 });
 
 /** Private paid offers: ids `akt`, `beauty`, `couples`. */
@@ -81,6 +81,18 @@ const privateAreas = defineCollection({
 const sportAreas = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/sportAreas" }),
   schema: shootingAreaSchema
+});
+
+// FAQ questions are a single central collection: one entry per question, tagged
+// with the offer category it belongs to. Each offer page renders only its own
+// category, so an answer exists exactly once (see `rules/20-faq-collection.md`).
+const faqs = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/faqs" }),
+  schema: z.object({
+    question: z.string(),
+    category: z.enum(FAQ_CATEGORY_IDS),
+    order: z.number().default(9999)
+  })
 });
 
 const simple = defineCollection({
@@ -143,6 +155,7 @@ export const collections = {
   agb,
   categories,
   dsb,
+  faqs,
   portfolio,
   portfolioOverviews,
   privateAreas,

@@ -24,11 +24,14 @@ function toName(input: string): string {
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
+// Every registered collection needs a prefix; `faqs` has no route of its own
+// (questions render on their offer pages), so its value is never matched.
 const contentPrefixConfig: Record<DataCollectionKey, string> = {
   agb: "agb",
   categories: "gallery",
   courses: "kurse",
   dsb: "dsb",
+  faqs: "faq",
   portfolio: "portfolio",
   portfolioOverviews: "portfolio",
   privateAreas: "shootings",

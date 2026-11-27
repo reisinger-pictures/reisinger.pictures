@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { faqAnswerText } from "../data/faq";
+
+interface Props {
+  entries: CollectionEntry<"faqs">[];
+}
+
+const { entries } = Astro.props;
+
+// One FAQPage node per page. Answers go through `faqAnswerText` so structured
+// data carries the resolved amounts and no Markdown syntax.
+const faqPageSchema = entries.length === 0
+  ? undefined
+  : {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: entries.map((entry) => ({
+      "@type": "Question",
+      name: entry.data.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faqAnswerText(entry.body ?? "")
+      }
+    }))
+  };
+---
+
+{faqPageSchema && <script type="application/ld+json" is:inline set:html={JSON.stringify(faqPageSchema)} />}
