@@ -66,13 +66,18 @@ const json = JSON.stringify(data);
 
 const siteUrl = Astro.site?.toString();
 
+const areaServed = [
+  { "@type": "City", name: "Linz" },
+  { "@type": "City", name: "Wien" }
+];
+
 // Top-level LocalBusiness node emitted on every page for rich business panels.
 const business = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Fotograf Florian Reisinger",
   description:
-    "Professionelle Portrait-, Beauty-, Akt-, Boudoir- und Paar-Shootings in Linz. Business-Portraits und Personal Branding für Selbstständige und Führungskräfte. Event- und Sportfotografie mit eigenem Presse-Portal.",
+    "Professionelle Portrait-, Beauty-, Akt-, Boudoir- und Paar-Shootings in Linz und Wien. Einzelporträts für Selbstständige, Führungskräfte und Speaker (Personal Branding, im Aufbau). Sport- und Eventfotografie für Vereine und Sponsoren.",
   url: siteUrl,
   image: logoUrl,
   telephone: "+43 670 201 77 10",
@@ -89,9 +94,26 @@ const business = {
     latitude: 48.3069,
     longitude: 14.2858
   },
-  areaServed: { "@type": "City", name: "Linz" },
+  areaServed,
   founder: { "@type": "Person", name: "Florian Reisinger" },
-  sameAs: ["https://reisinger.pictures"],
+  sameAs: [
+    "https://www.linkedin.com/in/reisi007/",
+    "https://www.instagram.com/reisinger.pictures/",
+    "https://firmen.wko.at/di-florian-reisinger-fotograf-florian-reisinger/ober%C3%B6sterreich/8a64d879-a3f1-4683-ab3a-17c85ced6703",
+    "https://www.google.com/maps/place?q=place_id:ChIJ-R7VPiuXc0cR0uQCNPsUBrg"
+  ],
+  knowsAbout: [
+    "Sportfotografie",
+    "Eishockeyfotografie",
+    "Fußballfotografie",
+    "American-Football-Fotografie",
+    "Portraitfotografie",
+    "Beautyfotografie",
+    "Akt- und Boudoirfotografie",
+    "Paarfotografie",
+    "Personal Branding",
+    "Eventfotografie"
+  ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Fotografie-Dienstleistungen",
@@ -103,17 +125,17 @@ const business = {
           name: "Personal Branding & Business-Portraits",
           description: "Corporate Portraits für Selbstständige, Führungskräfte und Speaker. 2h Shooting inkl. Vorbesprechung, 12 Indoor-/24 Outdoor-Bilder, private Online-Galerie, umfassendes Nutzungsrecht.",
           url: siteUrl ? `${siteUrl}personal-branding/` : undefined,
-          areaServed: { "@type": "City", name: "Linz" }
+          areaServed
         }
       },
       {
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name: "Event- & PR-Fotografie",
-          description: "Professionelle Event-Dokumentation mit Presse-Portal inkl. Live-Delivery, IPTC-Metadaten und Batch-Download für Redaktionen.",
+          name: "Eventfotografie",
+          description: "Dokumentation von Events und Vereinsanlässen, auf Wunsch mit IPTC-Metadaten und Batch-Download.",
           url: siteUrl ? `${siteUrl}eventfotografie/` : undefined,
-          areaServed: { "@type": "City", name: "Linz" }
+          areaServed
         }
       },
       {
@@ -121,9 +143,9 @@ const business = {
         itemOffered: {
           "@type": "Service",
           name: "Portrait & Beauty-Shootings",
-          description: "Individuelle Beauty- und Portrait-Shootings in Linz. Studio indoor oder Outdoor mit natürlichem Licht.",
+          description: "Individuelle Beauty- und Portrait-Shootings in Linz und Wien. Indoor oder Outdoor mit natürlichem Licht.",
           url: siteUrl ? `${siteUrl}shootings/beauty/` : undefined,
-          areaServed: { "@type": "City", name: "Linz" }
+          areaServed
         }
       },
       {
@@ -131,9 +153,9 @@ const business = {
         itemOffered: {
           "@type": "Service",
           name: "Sportfotografie",
-          description: "Professionelle Sportfotografie aus der österreichischen Bundesliga und internationalen Bewerben.",
+          description: "Eishockey, Fußball und American Football für Vereine und Sponsoren in Linz und Wien.",
           url: siteUrl ? `${siteUrl}shootings/sport/` : undefined,
-          areaServed: { "@type": "City", name: "Linz" }
+          areaServed
         }
       }
     ]

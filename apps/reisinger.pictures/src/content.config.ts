@@ -63,10 +63,12 @@ const testimonials = defineCollection({
 const shootingAreaSchema = z.object({
   name: z.string(),
   description: z.string().optional(),
+  seoTitle: z.string().optional(),
   priority: z.number().optional().default(9999),
   testimonials: z.array(reference("testimonials")).optional(),
   images: z.array(z.string()),
-  heroImage: z.string().optional()
+  heroImage: z.string().optional(),
+  faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional()
 });
 
 /** Private paid offers: ids `akt`, `beauty`, `couples`. */

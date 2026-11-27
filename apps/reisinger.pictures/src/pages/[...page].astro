@@ -23,10 +23,10 @@ export async function getStaticPaths({ paginate }: { paginate: PaginateFunction 
 
 const { page } = Astro.props;
 
-let indexTitle = "Florian Reisinger Fotografie";
+let indexTitle = "Fotograf Linz & Wien – Portrait, Business & Sport | Florian Reisinger";
 
 const pageDescription =
-  "Fotograf Florian Reisinger aus Linz – authentische Portrait-, Beauty-, Akt-, Boudoir- und Pärchen-Shootings. Professionelle Sportfotografie aus der österreichischen Bundesliga.";
+  "Fotograf Florian Reisinger aus Linz – authentische Portrait-, Beauty-, Akt-, Boudoir- und Pärchen-Shootings. Sportfotografie für Vereine, Ligen und Sponsoren in Linz und Wien.";
 
 const createData: SchemaCreationFunction = (o, p, _df, url) => createWebPageSchema({
   name: indexTitle,

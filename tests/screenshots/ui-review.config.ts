@@ -136,14 +136,14 @@ export const uiReviewConfig: UiReviewConfig = {
       path: "/shootings/couples/",
       states: ["filled"],
       note: "Weitere private Angebotsseite über dasselbe area-Template wie /shootings/akt (ruhige Seitenlinie mit Inhalt).",
-      expectedTitle: "Eure Liebesgeschichte in Bildern – Pärchen-Fotos in Linz und Oberösterreich",
+      expectedTitle: "Eure Liebesgeschichte in Bildern – Pärchen-Fotos in Linz und Wien",
     },
     {
       name: "shootings-sport",
       path: "/shootings/sport/",
       states: ["filled"],
       note: "Sport-Übersicht der area-Collection — Einstieg in die Sport-Portfoliozweige.",
-      expectedTitle: "Sportfotografie",
+      expectedTitle: "Sportfotograf Linz & Wien – Vereine & Ligen | Florian Reisinger",
     },
     {
       name: "shootings-sport-hub",

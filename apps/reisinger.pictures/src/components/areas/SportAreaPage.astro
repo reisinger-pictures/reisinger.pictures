@@ -5,6 +5,7 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import { SPORT_ART_HUBS, sportCollectionIds } from "../../data/sport-areas";
 import { loadImage } from "../../images/image-service";
 import BaseHead from "../BaseHead.astro";
+import FaqSection from "../FaqSection.astro";
 import FeaturedTestimonials from "../FeaturedTestimonials.astro";
 import Gallery from "../Gallery.astro";
 import { GalleryLayout } from "../GalleryLayout";
@@ -31,7 +32,7 @@ interface Props {
 // H1 of the page; closing sections follow the released sport-area proposal.
 
 const { entry, reviews: categoryReviews, relatedPosts, portfolioPrefix, heading, showDate } = Astro.props;
-const { id: slug, data: { name, description, testimonials, images, heroImage } } = entry;
+const { id: slug, data: { name, seoTitle, description, testimonials, images, heroImage, faq } } = entry;
 const reviewSlugs: string[] | undefined = testimonials?.map(e => e.id);
 const { Content } = await render(entry);
 const showPressLinks = slug === "sport" || [
@@ -72,7 +73,7 @@ const createData: SchemaCreationFunction = (o, me, _, url) => {
 };
 ---
 <MinimalPage>
-  <BaseHead title={name} description={description} slot="head">
+  <BaseHead title={seoTitle ?? name} description={description} slot="head">
     <SocialImage name={heroImage} />
     <SchemaOrg createData={createData} />
     {collectionPageJson && <script type="application/ld+json" is:inline set:html={collectionPageJson} />}
@@ -81,6 +82,8 @@ const createData: SchemaCreationFunction = (o, me, _, url) => {
   <AreaHero title={name} imageName={heroImage} description={description} variant="sport" />
 
   <Content />
+
+  {faq && <FaqSection items={faq} />}
 
   <AreaRelatedPosts posts={relatedPosts} portfolioPrefix={portfolioPrefix} heading={heading} showDate={showDate} />
 
