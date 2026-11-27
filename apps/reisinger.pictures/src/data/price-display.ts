@@ -11,7 +11,7 @@ import { flexEntry, flexEntryPrice, standardExample, standardExamplePrice } from
  * same configurations as the homepage example are reused so that body copy,
  * FAQs, JSON-LD and the calculator can never drift apart.
  *
- * `Price.astro` renders these values for MDX prose; `resolvePriceTokens`
+ * `Price.tsx` renders these values for MDX prose; `resolvePriceTokens`
  * resolves them inside plain-string FAQ answers (frontmatter and inline
  * `FaqSection` items), including the text emitted into FAQPage JSON-LD.
  */

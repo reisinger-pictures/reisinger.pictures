@@ -42,7 +42,7 @@ export const uiReviewConfig: UiReviewConfig = {
       path: "/",
       states: ["filled"],
       note: "Startseite mit Portfolio-Übersicht — statisch beim Build aus den Content-Collections gerendert, kein sinnvoller Empty-State.",
-      expectedTitle: "Florian Reisinger Fotografie",
+      expectedTitle: "Fotograf Linz & Wien – Portrait, Business & Sport | Florian Reisinger",
     },
     {
       name: "pricing-standard",
