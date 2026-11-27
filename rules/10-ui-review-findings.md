@@ -529,3 +529,28 @@ the state of this round, plus a **6/6** re-capture of the one route the owner ch
 above were re-run after that owner change and cover the final source; `test:contrast` and the
 192-case suite do not touch `/personal-branding/` (contrast routes: beauty, couples, preise ×2),
 so the re-capture is the UI evidence for that route.
+
+---
+
+## Layout & image round — 2026-11-27
+
+Date: 2026-11-27 · Reviewer: vision pass over the captured PNGs plus live browser measurements.
+Scope: the routes touched by issues #64, #66, #65 and #67:
+`/personal-branding/`, `/testimonials/`, `/shootings/akt/testimonials/`,
+`/shootings/beauty/`, `/shootings/couples/`, `/shootings/sport/` and `/shootings/`
+(`shootings` = Akt). Capture: `pnpm exec playwright test -c playwright.screenshots.config.ts
+--grep 'screenshot (testimonials|shootings-beauty|shootings-couples|shootings-sport|personal-branding|shootings-akt-testimonials|shootings) \\(filled\\)'`
+— **42/42 passed** in six projects (light/dark × mobile/intermediate/desktop).
+
+| Severity / Status | Stelle (Datei:Zeile) | Screenshot | Befund | Vorschlag |
+|---|---|---|---|---|
+| — | `src/components/pages/EditorialHero.astro` | `light/desktop/personal-branding-sec1.png`, `light/mobile/personal-branding-sec3.png` | CTA "Unverbindlich anfragen" is centred under the text measure (wrapper 768 px, button centre 534 px at 1440 px viewport), not under text + floated portrait. No finding. | none |
+| — | `src/components/ReviewCards.astro` | `light/desktop/testimonials-sec67.png`, `dark/desktop/testimonials-sec67.png`, `light/mobile/testimonials-sec1.png` | Two columns run continuously at 1920 px (87 cards, x = 308/968, no horizontal overflow); one column on mobile. No finding. | none |
+| — | `src/components/FaqSection.astro`, `src/components/FaqList.astro` | `light/desktop/personal-branding-sec3.png`, `light/mobile/personal-branding-sec3.png`, `light/desktop/shootings-beauty-sec12.png` | FAQ accordion appears on the offer pages only; deep links stay on that page. No "Alle Fragen" link and no `/faq/` page (live check: 404). No finding. | none |
+| — | `src/components/ResponsiveImage.astro` | `light/desktop/shootings-akt-testimonials-sec9.png`, `light/desktop/testimonials-sec0.png` | `<picture>` renders AVIF source before WebP; live check at 1440 px selects a `.avif` currentSrc. q80 derivatives of `l1/large.jpg` decoded cleanly in both formats (no banding). No finding. | none |
+
+**No open findings from this round.** The earlier AI-summary card width on testimonial pages was
+not part of this change and is unchanged. Verification: `pnpm run build` 287 pages, `check_links`
+"No missing links found!", `check-prices` "No hardcoded prices found!", `pnpm run test:unit`
+133/133, `pnpm run test:tools` 24/24 (10 process-images + 14 check-prices), `pnpm run lint` clean, `ratchet check` 8/8 gates,
+`git diff --check` clean. Build artifact: 2,185 images × 15,268 AVIF + 15,268 WebP variants.

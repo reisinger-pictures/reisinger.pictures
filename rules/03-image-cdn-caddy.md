@@ -7,6 +7,22 @@ Bilder werden im Astro-Build nach `.imagedist/` geschrieben und via `rsync` (sie
 Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
 
 ## Gelungsregeln
+- **Formate & Qualität:** `image-cdn-options.json` erzeugt pro Breite **AVIF zuerst
+  und WebP danach** (`formats: ["avif", "webp"]`, `quality: 80`). `ResponsiveImage.astro`
+  rendert ein `<picture>` mit `<source type="image/avif">`, dann
+  `<source type="image/webp">` und `<img>` als WebP-Fallback. `resolveCdnImage()`
+  bleibt bewusst bei WebP (Social-Meta und andere Verbraucher ohne `<picture>`).
+  q75 erzeugte bei dunklen Gradienten sichtbares Banding; q80 behebt das.
+  **Gemessener Preis:** die Bibliothek nutzt eine globale Qualität für beide
+  Formate; AVIF q80 ist bei Fotos im Mittel ~1,65× größer als WebP q80. Da der
+  Browser die erste supported Quelle nimmt, läuft der Hauptpfad über die
+  größere Datei. Der Owner hat AVIF zuerst ausdrücklich gewünscht; die
+  Mehrebytes sind daher bewusst akzeptiert. AVIF q65–70 wäre kleiner, würde
+  aber eine getrennte AVIF-Qualität in der Bibliothek erfordern.
+  `avifEffort: 0` hält die Kodierung bei ~15.000 Varianten praktikabel
+  (~104 ms statt ~635 ms pro 1200er-Variante bei Effort 4); der Effort
+  beeinflusst Rechenzeit und Dateigröße (+18–31 % gegenüber Effort 4), nicht
+  die visuelle Qualität.
 - **Caching:** Alle Bildassets (`.webp`, `.avif`, `.jpg`, `.jpeg`, `.png`, `.gif`,
   `.svg`) sowie `/_astro/*` werden mit `public, max-age=31536000, immutable` ausgeliefert.
   Astro benennt Assets hash-basiert, daher ist langes Cache sicher.
@@ -20,7 +36,7 @@ Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
 ## SVG-Unterstützung (Vereins-Logos)
 Die Bild-Pipeline unterstützt seit 2026-08 auch SVG-Quellen (z. B. Vereins-Logos):
 - **Slug-Map:** `apps/reisinger.pictures/vite-plugin-image-meta.mjs` (`IMAGE_RE`) enthält `.svg` → SVG-Dateien mit Companion-YAML-Slug werden wie Rasterbilder in `virtual:image-slug-map` registriert.
-- **Dev:** Astro rasiert SVG via Sharp-Dienst (`dangerouslyProcessSVG` aus `image-cdn-options.json`, von `astro.config.mjs` in `image.dangerouslyProcessSVG` gesetzt) zu WebP.
+- **Dev:** Astro rasiert SVG via Sharp-Dienst (`dangerouslyProcessSVG` aus `image-cdn-options.json`, von `astro.config.mjs` in `image.dangerouslyProcessSVG` gesetzt) zu AVIF und WebP.
 - **Build/CDN:** `packages/tools/scripts/process-images.mjs` ist ein dünner Wrapper um `processImages()` aus `@all-the.rest/astro-image-cdn` (keine eigene Bildlogik mehr). Prebuild und Integration lesen dieselbe `apps/reisinger.pictures/image-cdn-options.json`; nur so können Breiten/Formate/Efforts/`autoRotate`/SVG-Verarbeitung nicht auseinanderlaufen und abweichende Fingerprints erzeugen. `dangerouslyProcessSVG` steuert dort Astros `image.dangerouslyProcessSVG`, nicht ein Integrationsoption. Das Manifest ist pfad-keyed und privat (`.astro-image-cdn/manifest.json`); `src/images/image-manifest.ts` löst Slug → Pfad über `virtual:image-slug-map` auf, `ResponsiveImage` und `SchemaOrg` bauen die CDN-URL aus `variants[].file`. In `.imagedist/` liegen nur Varianten, kein öffentliches Manifest.
 - **Warm-Lauf:** Das Manifest enthält Quell-Stat und Varianten-Stat; unveränderte Bilder werden ohne Sharp-Aufruf übersprungen. Die frühere Slug-Migration mit Profil-String entfällt — sie lief nur, weil das lokale Tool den Reuse-Zustand nicht selbst pflegte und das Manifest erst am Ende schrieb.
 - **Scope:** `sources: ["src"]` lässt die Library **alle** Bilder unter `src/` verarbeiten, nicht nur die mit Slug-Sidecar (aktuell 7 Bilder ohne Sidecar in einem Event-Ordner). Sie stehen im Manifest und werden deshalb von Prune und Deployment mitgenommen; wer das nicht will, muss sie aus `src/` entfernen oder die Library-Scope-Frage dort lösen.

@@ -16,7 +16,13 @@ const pruneImages = await resolvePruneImages(APP_ROOT);
 
 async function makeFixtureRoot({ width = 1200, height = 800 } = {}) {
   const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "astro-image-process-test-"));
-  await fs.copyFile(path.join(APP_ROOT, "image-cdn-options.json"), path.join(rootDir, "image-cdn-options.json"));
+  // Pin the fixture to one format so its expected variant list stays stable
+  // when the app deliberately adds another output format.
+  const appOptions = JSON.parse(await fs.readFile(path.join(APP_ROOT, "image-cdn-options.json"), "utf8"));
+  await fs.writeFile(
+    path.join(rootDir, "image-cdn-options.json"),
+    JSON.stringify({ ...appOptions, formats: ["webp"] }),
+  );
   const sourceDir = path.join(rootDir, "src", "images");
   await fs.mkdir(sourceDir, { recursive: true });
   const pixels = Buffer.alloc(width * height * 3);
@@ -213,7 +219,7 @@ test("processing rejects mistyped option keys instead of silently using defaults
 test("the shared options file feeds both prebuild and the Astro integration", async () => {
   const options = await loadImageCdnOptions(APP_ROOT);
   assert.deepEqual(options.widths, [256, 640, 828, 1080, 1200, 1920, 2048]);
-  assert.deepEqual(options.formats, ["webp"]);
+  assert.deepEqual(options.formats, ["avif", "webp"]);
   assert.equal(options.outputDir, ".imagedist");
   assert.equal(options.cacheDir, ".astro-image-cdn");
   assert.equal(options.autoRotate, false);
