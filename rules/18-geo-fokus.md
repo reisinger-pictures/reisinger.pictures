@@ -85,6 +85,15 @@ Sportfotografen-Profils: Wir sind kein reiner Sportfotograf.
 wird daher „Fotograf Reisinger – Portrait, Business & Sport Linz/Wien" (57
 Zeichen) verwendet; allefotografen.at nutzt die Langform aus der Tabelle.
 
+## Navigation
+
+Owner-Entscheidung 27.11.2026: Die Hauptnavigation bündelt alle Shootings unter
+einem Punkt „Shootings" (Akt & Boudoir, Beauty & Portrait, Pärchen, Personal
+Branding). „Sport" ist ein Dropdown mit „Alle Sportarten" plus den fünf
+vorhandenen Sportseiten (Eishockey, Fußball, American Football, Basketball,
+Volleyball). Kein eigener Top-Level-Punkt für Personal Branding, damit die
+obere Leiste auch bei 1024 px nicht überläuft.
+
 ## Quellen
 
 - Abstimmung mit dem Inhaber, 27.11.2026 (Prioritäten: Privat / Sport /

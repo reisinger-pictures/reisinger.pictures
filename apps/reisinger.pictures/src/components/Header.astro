@@ -24,7 +24,7 @@ function isActive(href: string) {
             const isGroupActive = group.subItems.some(sub => isActive(sub.href));
             return (
               <li>
-                <details>
+                <details name="main-navigation">
                   <summary class={isGroupActive ? "text-primary font-semibold" : ""}>{group.label}</summary>
                   <ul class="p-2 bg-base-100 rounded-t-none z-50 shadow-xl border border-base-200 min-w-[200px]">
                     {group.subItems.map(sub => (
@@ -86,7 +86,7 @@ function isActive(href: string) {
             const isGroupActive = group.subItems.some(sub => isActive(sub.href));
             return (
               <li>
-                <details open={isGroupActive}>
+                <details name="main-navigation" open={isGroupActive}>
                   <summary class={isGroupActive ? "text-primary font-bold" : ""}>{group.label}</summary>
                   <ul>
                     {group.subItems.map(sub => (
