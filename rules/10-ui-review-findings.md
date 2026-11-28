@@ -593,7 +593,24 @@ Read: `light/desktop/ueber-mich-sec0.png`, `dark/mobile/ueber-mich-sec0.png`,
 | — | `src/components/home/HomeIntro.astro` | `light/desktop/home-sec0.png` | Small avatar + "Mehr über mich" sits between intro and pricing link without shifting the offering cards. No finding. | none |
 | — | `src/components/Footer.astro` | `light/desktop/home-sec7.png` | Link list is now Kontakt, Impressum, Datenschutz, Instagram; Instagram is bold with an Instagram icon and external-link marker. No finding. | none |
 
-**No open findings from this round.** Known, pre-existing and unchanged: at exactly 390 px the
-header name slightly overlaps the contact button; the harness captures at 480/1024/1920 px are
+**No open findings from this round.** The 390 px header overlap noted in an earlier pass was
+fixed separately in issue #70 (see next round); the harness captures at 480/1024/1920 px were
 clean, manual dev checks were made at 390/1266 px. Verification: `astro check` 0 errors, `pnpm run build` 287 pages, `check_links` "No missing links
 found!", `test:unit` 133/133, `test:tools` 24/24, `ratchet check` 8/8 gates, `test:ui` 192/192.
+
+---
+
+## Mobile header round — 2026-11-28 (issue #70)
+
+Date: 2026-11-28 · Reviewer: vision pass over the captured PNGs plus live browser checks.
+Scope: the mobile header overlap (brand name wrapped into the contact button).
+Read: `dark/mobile/pricing-default-sec0.png`, plus live dev measurements at 320/360/375/390 px
+(dark), 480 px (light) and desktop width.
+
+| Severity / Status | Stelle (Datei:Zeile) | Screenshot | Befund | Vorschlag |
+|---|---|---|---|---|
+| — | `src/components/HeaderLogo.astro`, `src/components/Header.astro` | `dark/mobile/pricing-default-sec0.png` | Brand name is one line and smaller on mobile; CTA shows "Kontakt" instead of "Jetzt kontaktieren" below `sm`. Below 375 px only the round avatar remains (`max-[374px]:hidden`) so the name cannot overlap on very narrow phones. Measured gaps: 320 px = 92, 360 px = 132, 375 px = 9, 390 px = 24, 480 px = 114, desktop = 546/906 px; tap target 44 px, no horizontal overflow at any width. Desktop label and brand unchanged. No finding. | none |
+
+**No open findings from this round.** Verification: `astro check` 0 errors, `pnpm run build`
+287 pages, `check_links` "No missing links found!", `test:unit` 133/133, `test:tools` 24/24,
+`ratchet check` 8/8 gates, `test:ui` 192/192.

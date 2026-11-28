@@ -53,10 +53,12 @@ function isActive(href: string) {
     </div>
 
     <div class="navbar-end gap-2">
-      <button data-contact-open="header" onclick="document.getElementById('contact_modal').showModal();" class="btn btn-primary btn-sm md:btn-md shadow-md flex border-none">
-        <span class="icon-[mdi--message-text] text-lg"></span> Jetzt kontaktieren
+      <button data-contact-open="header" onclick="document.getElementById('contact_modal').showModal();" class="btn btn-primary btn-sm md:btn-md shadow-md flex min-h-11 border-none gap-1 sm:gap-2">
+        <span class="icon-[mdi--message-text] text-lg"></span>
+        <span class="sm:hidden">Kontakt</span>
+        <span class="hidden sm:inline">Jetzt kontaktieren</span>
       </button>
-      <button id="mobile-menu-btn" aria-label="open menu" class="btn btn-ghost btn-circle lg:hidden">
+      <button id="mobile-menu-btn" aria-label="open menu" class="btn btn-ghost btn-circle min-h-11 lg:hidden">
         <span class="icon-[mdi--menu] text-2xl"></span>
       </button>
     </div>

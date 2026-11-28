@@ -18,10 +18,12 @@ Footer (`src/components/Footer.astro`). Entscheidung aus Issue #69 (2026-11-28).
   (`src/components/AboutIntro.astro`) — kein zweiter Fließtext; die
   Telefonnummer steht zusätzlich noch als Literal in `SchemaOrg.astro`.
 - Das Kontaktformular bleibt der Standardweg für Nachrichten auf der Website:
-  `#kontakt` öffnet den
-  Dialog `#contact_modal` aus `Footer.astro`. Getrackte CTAs nutzen dafür
-  `ContactCTA` (`packages/shared/components/ContactCTA.astro`, rendert
-  `href="#kontakt"` + Modal-Öffner) statt eigener `onclick`-Kopien.
+  `#kontakt` öffnet den Dialog `#contact_modal` aus `Footer.astro`.
+  Inhaltliche CTAs nutzen `ContactCTA` (`packages/shared/components/ContactCTA.astro`);
+  dessen `href` ist `#kontakt` ohne Prefill und `?…#kontakt` mit Prefill
+  (`generateContactLink`). Header-CTA, Mobile-Menü-CTA und der schwebende
+  Kontakt-Button in `Footer.astro` öffnen den Dialog weiterhin über eigene
+  `onclick`-Attribute — bestehendes Verhalten, kein zweiter Dialog.
 
 ## Footer
 
