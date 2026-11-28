@@ -1,8 +1,12 @@
 ---
+import path from "node:path";
+
+import CdnImage from "@all-the.rest/astro-image-cdn/CdnImage";
 import type { NumericBreakpoints } from "@reisinger/shared/utils/Breakpoints";
-import { computeSizes, DEFAULT_IMAGE_SIZES, mergeBreakpoints } from "@reisinger/shared/utils/Breakpoints";
+import { computeSizes, mergeBreakpoints } from "@reisinger/shared/utils/Breakpoints";
 import type { ImageMetadata } from "astro";
-import { getImage } from "astro:assets";
+import { imageConfig } from "astro:assets";
+import slugMap from "virtual:image-slug-map";
 
 import { getImage as getSourceImage } from "../images/slug-map";
 import type { ImageWithExifMeta } from "../types/image-metadata";
@@ -18,9 +22,7 @@ interface Props {
   image?: ImageWithMeta | ImageMetadata,
   alt?: string,
   class?: string,
-  height?: string,
   sizes?: string,
-  widths?: number[],
   loading?: ResponsiveImageLoading,
   sizeModifiers?: Partial<NumericBreakpoints>,
   showInfo?: boolean,
@@ -31,7 +33,6 @@ const {
   name,
   sizes,
   sizeModifiers,
-  widths: widthsOverride,
   alt,
   loading = ResponsiveImageLoading.LAZY,
   class: classNames,
@@ -45,49 +46,52 @@ const isBuild = import.meta.env.PROD;
 
 const imageWithMeta = directImage as ImageWithMeta | undefined;
 
-// Resolve image metadata instance (dev mode + direct-import fallback)
-let image: ImageMetadata | undefined;
-if (!isBuild || directImage) {
-  if (directImage) {
-    image = directImage;
-  } else if (name) {
-    const resolved = await getSourceImage(name);
-    image = resolved.default;
-  }
-}
+/**
+ * The `<picture>`/`srcset` pipeline lives in `@all-the.rest/astro-image-cdn`;
+ * this component only resolves the site's slug to an ImageMetadata source and
+ * keeps the site-specific overlay/EXIF/sizes layer. See rules/03-image-cdn-caddy.md.
+ */
+let source: ImageMetadata | undefined;
 
-// Resolve native dimensions and CDN manifest data
-interface CdnVariant { width: number, file: string }
-
-let nativeWidth = 0;
-let nativeHeight = 0;
-let webpVariants: CdnVariant[] | undefined;
-let avifVariants: CdnVariant[] | undefined;
-
-if (isBuild && name) {
-  const { getManifestImage } = await import("../images/image-manifest");
-  const mi = getManifestImage(name);
-  if (mi) {
-    nativeWidth = mi.width;
-    nativeHeight = mi.height;
-    const variantsFor = (format: string): CdnVariant[] => mi.variants
-      .filter(variant => variant.format === format)
-      .sort((left, right) => left.width - right.width)
-      .map(variant => ({ width: variant.width, file: variant.file }));
-    webpVariants = variantsFor("webp");
-    avifVariants = variantsFor("avif");
-    if (webpVariants.length === 0) webpVariants = undefined;
-    if (avifVariants.length === 0) avifVariants = undefined;
+if (directImage) {
+  source = directImage;
+} else if (name) {
+  if (isBuild) {
+    const { getManifestImage } = await import("../images/image-manifest");
+    const entry = slugMap[name];
+    const manifestImage = getManifestImage(name);
+    if (!entry) {
+      throw new Error(
+        `ResponsiveImage: Slug "${name}" ist nicht in virtual:image-slug-map registriert. ` +
+          `Existiert das Bild in src/images/ oder src/content/ mit Companion-YAML (slug)?`
+      );
+    }
+    if (!manifestImage) {
+      throw new Error(
+        `ResponsiveImage: "${name}" (${entry.path}) ist nicht in .astro-image-cdn/manifest.json. ` +
+          `Lief der prebuild (process-images)?`
+      );
+    }
+    const sourcePath = entry.path.replace(/^\/+/, "");
+    source = {
+      src: sourcePath,
+      fsPath: path.resolve(process.cwd(), sourcePath),
+      width: manifestImage.width,
+      height: manifestImage.height,
+      format: manifestImage.sourceFormat,
+    } as unknown as ImageMetadata;
   } else {
-    throw new Error(
-      `ResponsiveImage: "${name}" nicht in .astro-image-cdn/manifest.json gefunden. ` +
-        `existiert der Slug in src/images/ oder src/content/?`
-    );
+    const resolved = await getSourceImage(name);
+    source = resolved.default;
   }
-} else if (image) {
-  nativeWidth = image.width;
-  nativeHeight = image.height;
 }
+
+if (!source) {
+  throw new Error("ResponsiveImage: Kein Bild verfügbar. image-prop oder name muss gesetzt sein.");
+}
+
+const nativeWidth = source.width;
+const nativeHeight = source.height;
 
 // --- Common metadata / EXIF ---
 const data = imageWithMeta?.description
@@ -97,16 +101,14 @@ const data = imageWithMeta?.description
 const darkInvert = data?.darkInvert ?? false;
 const resolvedAlt = alt ?? data?.description ?? "";
 const computedSizes = sizes ?? computeSizes(mergeBreakpoints(GALLERY_BREAKPOINTS[GalleryLayout.Full], sizeModifiers));
-// CDN variants only exist at configured widths; match its next-larger-or-last fallback.
-const availableWidths = DEFAULT_IMAGE_SIZES.filter(s => s <= nativeWidth);
-const requestedWidths = (widthsOverride ?? DEFAULT_IMAGE_SIZES).filter(s => s <= nativeWidth);
-const widths: number[] = Array.from(new Set(requestedWidths.map(requestedWidth =>
-  availableWidths.find(availableWidth => availableWidth >= requestedWidth)
-    ?? availableWidths[availableWidths.length - 1]
-    ?? requestedWidth
-)));
 
-const maxOptimizedWidth = widths[widths.length - 1] ?? nativeWidth;
+// PhotoSwipe zooms to the largest configured variant that does not exceed the source.
+// Astro types `service` as a union; the CDN integration installs the flat form.
+const service = imageConfig.service;
+const cdnConfig = "config" in service ? service.config : undefined;
+const configuredWidths = Array.isArray(cdnConfig?.widths) ? cdnConfig.widths as number[] : [];
+const usableWidths = configuredWidths.filter(configuredWidth => configuredWidth <= nativeWidth);
+const maxOptimizedWidth = usableWidths.length > 0 ? Math.max(...usableWidths) : nativeWidth;
 const maxOptimizedHeight = maxOptimizedWidth * nativeHeight / nativeWidth;
 
 const metadata = data?.metadata;
@@ -118,55 +120,15 @@ const infoId = name ? `img-info-${name.replaceAll("/", "-")}` : imageWithMeta?.s
 const captureDate = metadata?.captureDate ? new Date(metadata.captureDate).toISOString() : undefined;
 const aspectRatioValue = `${nativeWidth}/${nativeHeight}`;
 
-// --- Build src / srcset ---
-// AVIF is the preferred source, WebP the fallback, both with the same widths.
-// See `rules/03-image-cdn-caddy.md`.
-let src: string;
-let srcset: string;
-let avifSrcset: string | undefined;
-
-/** Match the requested widths to the variants the CDN actually has. */
-const selectVariants = (variants: CdnVariant[]): CdnVariant[] => {
-  const matching = variants.filter(variant => widths.includes(variant.width));
-  return matching.length > 0 ? matching : [variants[0]];
-};
-
-if (isBuild && name && webpVariants) {
-  const { IMAGE_BASE_URL: cdnBase } = await import("../images/image-config");
-  const effectiveVariants = selectVariants(webpVariants);
-  src = `${cdnBase}/${effectiveVariants[effectiveVariants.length - 1].file}`;
-  srcset = effectiveVariants.map(variant => `${cdnBase}/${variant.file} ${variant.width}w`).join(", ");
-  if (avifVariants) {
-    avifSrcset = selectVariants(avifVariants)
-      .map(variant => `${cdnBase}/${variant.file} ${variant.width}w`).join(", ");
-  }
-} else if (isBuild && name && !webpVariants) {
-  throw new Error(`ResponsiveImage: "${name}" hat keine WebP-Varianten in .astro-image-cdn/manifest.json. Existiert der Slug in src/images/ oder src/content/portfolio/?`);
-} else {
-  if (!image) {
-    throw new Error("ResponsiveImage: Kein Bild verfügbar. image-prop oder name muss gesetzt sein.");
-  }
-  const webpImages = await Promise.all(
-    widths.map(w => getImage({ src: image, format: "webp", width: w }))
-  );
-  src = webpImages[webpImages.length - 1].src;
-  srcset = webpImages.map((v, i) => `${v.src} ${widths[i]}w`).join(", ");
-  const avifImages = await Promise.all(
-    widths.map(w => getImage({ src: image, format: "avif", width: w }))
-  );
-  avifSrcset = avifImages.map((v, i) => `${v.src} ${widths[i]}w`).join(", ");
-}
-
 const darkClass = darkInvert ? "dark:invert" : "";
 const fitClass = fit === "cover" ? "object-cover" : "object-contain";
 const imgClass = [classNames, darkClass, fitClass].filter(Boolean).join(" ") || undefined;
 
-const commonImgAttrs: Record<string, unknown> = {
-  src,
-  srcset,
+const imgAttrs: Record<string, unknown> = {
+  src: source,
+  alt: resolvedAlt,
   sizes: computedSizes,
   loading,
-  alt: resolvedAlt,
   "data-pswp-width": maxOptimizedWidth,
   "data-pswp-height": maxOptimizedHeight,
   "data-name": isDev ? (name ?? imageWithMeta?.slug) : undefined,
@@ -178,41 +140,29 @@ const commonImgAttrs: Record<string, unknown> = {
   "data-exif-iso": metadata?.iso,
   "data-exif-date": captureDate,
   decoding: "async",
-  width: maxOptimizedWidth,
-  height: maxOptimizedHeight,
 };
 ---
 
 {showInfo && infoId ? (
   fit === "cover" ? (
     <div class="relative w-full h-full overflow-hidden">
-      <picture class="contents">
-        {avifSrcset && <source type="image/avif" srcset={avifSrcset} sizes={computedSizes} />}
-        <source type="image/webp" srcset={srcset} sizes={computedSizes} />
-        <img
-          {...commonImgAttrs}
-          class={[imgClass, "w-full h-full block"].filter(Boolean).join(" ")}
-        />
-      </picture>
+      <CdnImage
+        {...imgAttrs}
+        pictureClass="contents"
+        class={[imgClass, "w-full h-full block"].filter(Boolean).join(" ")}
+      />
       <ExifInfoOverlay infoId={infoId} title={resolvedAlt} equipment={equipment} exifCompact={exifCompact} />
     </div>
   ) : (
     <div class="relative mx-auto overflow-hidden max-w-full max-h-full" style={`aspect-ratio: ${aspectRatioValue};`}>
-      <picture class="contents">
-        {avifSrcset && <source type="image/avif" srcset={avifSrcset} sizes={computedSizes} />}
-        <source type="image/webp" srcset={srcset} sizes={computedSizes} />
-        <img
-          {...commonImgAttrs}
-          class={[imgClass, "w-full h-full object-contain block"].filter(Boolean).join(" ")}
-        />
-      </picture>
+      <CdnImage
+        {...imgAttrs}
+        pictureClass="contents"
+        class={[imgClass, "w-full h-full object-contain block"].filter(Boolean).join(" ")}
+      />
       <ExifInfoOverlay infoId={infoId} title={resolvedAlt} equipment={equipment} exifCompact={exifCompact} />
     </div>
   )
 ) : (
-  <picture class="contents">
-    {avifSrcset && <source type="image/avif" srcset={avifSrcset} sizes={computedSizes} />}
-    <source type="image/webp" srcset={srcset} sizes={computedSizes} />
-    <img {...commonImgAttrs} class={imgClass} />
-  </picture>
+  <CdnImage {...imgAttrs} pictureClass="contents" class={imgClass} />
 )}

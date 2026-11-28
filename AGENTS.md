@@ -18,7 +18,7 @@ This file contains only durable, reusable rules for the `reisinger.pictures` pro
 * **Component separation:** static UI and layouts are `.astro` components in `src/layouts/`; reactive islands are SolidJS `.tsx` components in `src/solid/`. Do not use React.
 * **Hydration:** `client:visible` for all SolidJS components below the fold; `client:load` only for critical interactive elements at the top.
 * **UI/UX:** give clear feedback (toasts); card CTA buttons sit at the bottom via `mt-auto`; no loading skeletons for SSR components.
-* **Images:** never use a plain `<img>`; always use `ResponsiveImage.astro` (EXIF, responsive sizes, optimization).
+* **Images:** never use a plain `<img>`; always use `ResponsiveImage.astro` (EXIF, responsive sizes, overlay). It delegates the `<picture>`/srcset pipeline to `CdnImage` from `@all-the.rest/astro-image-cdn` — no `getImage` calls and no own variant logic in the project.
 * **UI review:** the `ui-review` screenshot/vision pass is required for technical and UI changes (components, styling, layout, hydration). It is **not** required when a change only adds or edits content (blog article, images, copy) — a green build plus `check_links` is the verification there.
 
 ## 4. Event Blog Articles (Images, Captions, Review)

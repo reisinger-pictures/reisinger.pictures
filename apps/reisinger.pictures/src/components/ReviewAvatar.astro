@@ -7,7 +7,6 @@ interface Props {
   containerClass?: string;
   paddingClass?: string;
   sizes?: string;
-  widths?: number[];
 }
 
 const {
@@ -15,10 +14,9 @@ const {
   imageFit,
   containerClass = "size-32 shadow-sm",
   paddingClass = "p-3",
-  sizes = "128px",
-  widths = [128]
+  sizes = "128px"
 } = Astro.props;
 ---
 <div class={`rounded-full aspect-square bg-base-100 flex items-center justify-center overflow-hidden ${containerClass} ${imageFit === 'contain' ? paddingClass : ''}`}>
-  <ResponsiveImage class={`size-full object-${imageFit}`} sizes={sizes} widths={widths} name={name} />
+  <ResponsiveImage class={`size-full object-${imageFit}`} sizes={sizes} name={name} />
 </div>

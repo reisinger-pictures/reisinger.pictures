@@ -554,3 +554,24 @@ not part of this change and is unchanged. Verification: `pnpm run build` 287 pag
 "No missing links found!", `check-prices` "No hardcoded prices found!", `pnpm run test:unit`
 133/133, `pnpm run test:tools` 24/24 (10 process-images + 14 check-prices), `pnpm run lint` clean, `ratchet check` 8/8 gates,
 `git diff --check` clean. Build artifact: 2,185 images × 15,268 AVIF + 15,268 WebP variants.
+
+---
+
+## Image-CDN round (CdnImage) — 2026-11-28
+
+Date: 2026-11-28 · Reviewer: vision pass over the captured PNGs plus live browser checks.
+Scope: the whole manifest after `ResponsiveImage` started delegating its `<picture>` to
+`CdnImage` (`@all-the.rest/astro-image-cdn` 0.5.1, issue #68). Capture: `pnpm run test:ui`
+— **192/192 passed** (32 routes × six projects, light/dark × mobile/intermediate/desktop).
+Read: home, portfolio overview/mid/last page, testimonial detail, `/personal-branding/`,
+`/shootings/beauty/`, `/shootings/akt/testimonials/` and `/eventfotografie/` in both themes,
+desktop and mobile; the remaining routes were not re-read one by one.
+
+| Severity / Status | Stelle (Datei:Zeile) | Screenshot | Befund | Vorschlag |
+|---|---|---|---|---|
+| — | `src/components/ResponsiveImage.astro` | `light/desktop/home-sec0.png`, `dark/desktop/home-sec0.png`, `light/mobile/shootings-beauty-sec0.png` | Hero and gallery images render unchanged: no gaps, no aspect-ratio jumps, no broken images. Live dev check: `<picture class="contents">`, AVIF before WebP, `/_astro-image-cdn/` URLs, 34/34 gallery images decoded. No finding. | none |
+| — | `src/components/ResponsiveImage.astro` | `light/desktop/testimonial-detail-sec0.png`, `light/desktop/shootings-akt-testimonials-sec2.png` | Review avatars/portraits keep their round crop and card geometry; the info overlay still toggles (live check: `opacity: 1` after the label click). PhotoSwipe opens the gallery at the reported 2048 px item and closes on Escape. No finding. | none |
+
+**No open findings from this round.** Verification: `astro check` 0 errors, `pnpm run build`
+287 pages, `check_links` "No missing links found!", `test:unit` 133/133, `test:tools` 24/24,
+`ratchet check` 8/8 gates, `test:ui` 192/192.

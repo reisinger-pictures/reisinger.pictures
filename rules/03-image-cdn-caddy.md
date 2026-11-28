@@ -9,9 +9,16 @@ Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
 ## Gelungsregeln
 - **Formate & Qualität:** `image-cdn-options.json` erzeugt pro Breite **AVIF zuerst
   und WebP danach** (`formats: ["avif", "webp"]`, `quality: 80`). `ResponsiveImage.astro`
-  rendert ein `<picture>` mit `<source type="image/avif">`, dann
-  `<source type="image/webp">` und `<img>` als WebP-Fallback. `resolveCdnImage()`
-  bleibt bewusst bei WebP (Social-Meta und andere Verbraucher ohne `<picture>`).
+  delegiert das `<picture>` an `CdnImage` aus `@all-the.rest/astro-image-cdn`
+  (≥ 0.5.1): AVIF-`<source>`, dann WebP-`<source>`, dann `<img>` als WebP-Fallback.
+  Attribute (`class`, `loading`, `decoding`, `data-*`) reicht `CdnImage` an das
+  `<img>` weiter, Layout-Klassen an das `<picture>` via `pictureClass="contents"`.
+  Breiten, Formate, Qualität, Efforts und BaseUrl kommen ausschließlich aus
+  `image-cdn-options.json`; die Integration stellt sie als `imageConfig.service.config`
+  bereit. `ResponsiveImage` hat deshalb keinen `widths`-Prop und keine eigene
+  srcset-/Varianten-Logik; direkte `getImage`-Aufrufe für Raster/SVG gibt es im
+  Projekt nicht mehr. `resolveCdnImage()` bleibt bewusst bei WebP (Social-Meta und
+  andere Verbraucher ohne `<picture>`).
   q75 erzeugte bei dunklen Gradienten sichtbares Banding; q80 behebt das.
   **Gemessener Preis:** die Bibliothek nutzt eine globale Qualität für beide
   Formate; AVIF q80 ist bei Fotos im Mittel ~1,65× größer als WebP q80. Da der
@@ -37,7 +44,7 @@ Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
 Die Bild-Pipeline unterstützt seit 2026-08 auch SVG-Quellen (z. B. Vereins-Logos):
 - **Slug-Map:** `apps/reisinger.pictures/vite-plugin-image-meta.mjs` (`IMAGE_RE`) enthält `.svg` → SVG-Dateien mit Companion-YAML-Slug werden wie Rasterbilder in `virtual:image-slug-map` registriert.
 - **Dev:** Astro rasiert SVG via Sharp-Dienst (`dangerouslyProcessSVG` aus `image-cdn-options.json`, von `astro.config.mjs` in `image.dangerouslyProcessSVG` gesetzt) zu AVIF und WebP.
-- **Build/CDN:** `packages/tools/scripts/process-images.mjs` ist ein dünner Wrapper um `processImages()` aus `@all-the.rest/astro-image-cdn` (keine eigene Bildlogik mehr). Prebuild und Integration lesen dieselbe `apps/reisinger.pictures/image-cdn-options.json`; nur so können Breiten/Formate/Efforts/`autoRotate`/SVG-Verarbeitung nicht auseinanderlaufen und abweichende Fingerprints erzeugen. `dangerouslyProcessSVG` steuert dort Astros `image.dangerouslyProcessSVG`, nicht ein Integrationsoption. Das Manifest ist pfad-keyed und privat (`.astro-image-cdn/manifest.json`); `src/images/image-manifest.ts` löst Slug → Pfad über `virtual:image-slug-map` auf, `ResponsiveImage` und `SchemaOrg` bauen die CDN-URL aus `variants[].file`. In `.imagedist/` liegen nur Varianten, kein öffentliches Manifest.
+- **Build/CDN:** `packages/tools/scripts/process-images.mjs` ist ein dünner Wrapper um `processImages()` aus `@all-the.rest/astro-image-cdn` (keine eigene Bildlogik mehr). Prebuild und Integration lesen dieselbe `apps/reisinger.pictures/image-cdn-options.json`; nur so können Breiten/Formate/Efforts/`autoRotate`/SVG-Verarbeitung nicht auseinanderlaufen und abweichende Fingerprints erzeugen. `dangerouslyProcessSVG` steuert dort Astros `image.dangerouslyProcessSVG`, nicht ein Integrationsoption. Das Manifest ist pfad-keyed und privat (`.astro-image-cdn/manifest.json`); `src/images/image-manifest.ts` löst Slug → Pfad über `virtual:image-slug-map` auf. Im Build baut `ResponsiveImage` aus diesem Eintrag ein synthetisches `ImageMetadata` (Pfad, `fsPath`, Maße, Quellformat) als `CdnImage`-Quelle; `CdnImage` erzeugt die URLs aus dem Manifest der Library, `SchemaOrg` nutzt `variants[].file`. In `.imagedist/` liegen nur Varianten, kein öffentliches Manifest. `data-pswp-width`/`-height` setzt `ResponsiveImage` auf die größte konfigurierte Breite ≤ Quellbreite.
 - **Warm-Lauf:** Das Manifest enthält Quell-Stat und Varianten-Stat; unveränderte Bilder werden ohne Sharp-Aufruf übersprungen. Die frühere Slug-Migration mit Profil-String entfällt — sie lief nur, weil das lokale Tool den Reuse-Zustand nicht selbst pflegte und das Manifest erst am Ende schrieb.
 - **Scope:** `sources: ["src"]` lässt die Library **alle** Bilder unter `src/` verarbeiten, nicht nur die mit Slug-Sidecar (aktuell 7 Bilder ohne Sidecar in einem Event-Ordner). Sie stehen im Manifest und werden deshalb von Prune und Deployment mitgenommen; wer das nicht will, muss sie aus `src/` entfernen oder die Library-Scope-Frage dort lösen.
 - **Variant validation:** A variant is reused only when the library's recorded size/mtime (or, on mismatch, its digest) still matches; corrupt outputs are encoded again.
