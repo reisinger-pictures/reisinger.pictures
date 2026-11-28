@@ -1,0 +1,87 @@
+---
+import ContactCTA from "@reisinger/shared/components/ContactCTA.astro";
+
+import ResponsiveImage from "./ResponsiveImage.astro";
+import { ResponsiveImageLoading } from "./ResponsiveImageLoading";
+
+// Contact channels stay in the markup (not in the git-ignored content tree), so
+// `/ueber-mich/` ships its own prominent contact block. `#kontakt` opens the
+// existing dialog from `Footer.astro` through `ContactCTA`.
+const EMAIL = "florian@reisinger.pictures";
+const PHONE_DISPLAY = "+43 670 201 77 10";
+const PHONE_HREF = "tel:+436702017710";
+const WHATSAPP_HREF = "https://wa.me/message/WCWIDNQAIYSGE1";
+---
+
+{/*
+  Route-specific hero for `/ueber-mich/` (issue #69). The page already renders
+  its H1 in the article below, so this block carries no heading of its own — the
+  greeting is a styled paragraph, which keeps the document outline at one H1.
+  The portrait shares the square source of the header avatar (`me`), cropped to
+  a circle by the wrapper, so no new asset is needed.
+*/}
+<section class="not-prose mb-8 border-b border-base-200 bg-base-200" aria-label="Kurzvorstellung und Kontakt">
+  <div class="container py-8 md:py-12">
+    <div class="card mx-auto w-full max-w-4xl border border-base-300 bg-base-100 shadow-sm">
+      <div class="card-body flex flex-col items-center gap-6 p-6 text-center md:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10 lg:text-left">
+        <figure class="m-0 w-36 shrink-0 sm:w-44 lg:w-56">
+          <div class="aspect-square overflow-hidden rounded-full ring-4 ring-base-200">
+            <ResponsiveImage
+              name="me"
+              alt="Porträt von Florian Reisinger"
+              loading={ResponsiveImageLoading.EAGER}
+              fit="cover"
+              sizes="(min-width: 1024px) 14rem, (min-width: 640px) 11rem, 9rem"
+              class="h-full w-full"
+            />
+          </div>
+        </figure>
+
+        <div class="flex-1">
+          <p class="m-0 text-xs font-medium uppercase tracking-[0.16em] text-base-content/75">
+            Fotograf in Linz &amp; Oberösterreich
+          </p>
+          <p class="m-0 mt-2 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
+            Hallo, ich bin Florian.
+          </p>
+          <p class="m-0 mt-3 max-w-prose text-base leading-relaxed text-base-content/85">
+            Ich fotografiere Menschen – Portrait, Beauty, Paar und Boudoir, mit Zeit und Ruhe für
+            Bilder, die sich nach dir anfühlen. Erzähl mir kurz, was du vorhast, dann finden wir den
+            passenden Rahmen.
+          </p>
+
+          <div class="mt-6 flex flex-col items-center gap-4 lg:items-start">
+            <ContactCTA text="Nachricht schreiben" design="primary" class="w-full sm:w-auto" />
+
+            <ul class="m-0 flex list-none flex-col items-center gap-1 p-0 text-sm sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-start">
+              <li>
+                <a href={`mailto:${EMAIL}`} class="link link-hover inline-flex min-h-11 items-center gap-2">
+                  <span class="icon-[mdi--email-outline] text-lg" aria-hidden="true"></span>
+                  {EMAIL}
+                </a>
+              </li>
+              <li>
+                <a href={PHONE_HREF} class="link link-hover inline-flex min-h-11 items-center gap-2">
+                  <span class="icon-[mdi--phone-outline] text-lg" aria-hidden="true"></span>
+                  {PHONE_DISPLAY}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={WHATSAPP_HREF}
+                  class="link link-hover inline-flex min-h-11 items-center gap-2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Nachricht per WhatsApp an Florian Reisinger (öffnet in neuem Tab)"
+                >
+                  <span class="icon-[mdi--whatsapp] text-lg" aria-hidden="true"></span>
+                  WhatsApp
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

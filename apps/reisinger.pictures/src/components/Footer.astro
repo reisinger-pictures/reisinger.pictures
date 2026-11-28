@@ -12,14 +12,20 @@ const today = new Date();
   <div class="footer border-t bg-base-300 text-base-content border-base-300 px-4 py-8 items-center justify-center mt-10">
     <div class="items-center justify-center text-center flex flex-col gap-2">
       <div class="flex flex-wrap gap-x-4 justify-center items-center w-full">
+        <a href="#kontakt" class="link link-hover">Kontakt</a>
         <a href="/impressum/" class="link link-hover">Impressum</a>
         <a href="/dsb/" class="link link-hover">Datenschutz</a>
-        <a href="/tfp/" class="link link-hover">TFP</a>
-        <a href="#kontakt" class="link link-hover">Kontakt</a>
-        <a href="https://www.linkedin.com/in/reisi007/" class="link link-hover" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn-Profil von Florian Reisinger (öffnet in neuem Tab)">LinkedIn</a>
-        <a href="https://www.instagram.com/reisinger.pictures/" class="link link-hover" target="_blank" rel="noopener noreferrer" aria-label="Instagram-Profil von Florian Reisinger (öffnet in neuem Tab)">Instagram</a>
-        <a href="https://firmen.wko.at/di-florian-reisinger-fotograf-florian-reisinger/ober%C3%B6sterreich/8a64d879-a3f1-4683-ab3a-17c85ced6703" class="link link-hover" target="_blank" rel="noopener noreferrer" aria-label="WKO-Profil von Florian Reisinger (öffnet in neuem Tab)">WKO-Profil</a>
-        <a href="https://www.google.com/maps/place?q=place_id:ChIJ-R7VPiuXc0cR0uQCNPsUBrg" class="link link-hover" target="_blank" rel="noopener noreferrer" aria-label="Google-Bewertungen auf Google Maps (öffnet in neuem Tab)">Google-Bewertungen</a>
+        <a
+          href="https://www.instagram.com/reisinger.pictures/"
+          class="link link-hover inline-flex min-h-11 items-center gap-1.5 font-semibold"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram-Profil von Florian Reisinger (öffnet in neuem Tab)"
+        >
+          <span class="icon-[mdi--instagram] text-lg" aria-hidden="true"></span>
+          Instagram
+          <span class="icon-[mdi--open-in-new] text-xs opacity-70" aria-hidden="true"></span>
+        </a>
       </div>
       <p class="opacity-90 text-sm mt-2">
         © 2017 - {today.getFullYear()} Florian Reisinger. Mit

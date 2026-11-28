@@ -575,3 +575,25 @@ desktop and mobile; the remaining routes were not re-read one by one.
 **No open findings from this round.** Verification: `astro check` 0 errors, `pnpm run build`
 287 pages, `check_links` "No missing links found!", `test:unit` 133/133, `test:tools` 24/24,
 `ratchet check` 8/8 gates, `test:ui` 192/192.
+
+---
+
+## Footer / contact round — 2026-11-28 (issue #69)
+
+Date: 2026-11-28 · Reviewer: vision pass over the captured PNGs plus live browser checks.
+Scope: reduced footer links, new contact/portrait hero on `/ueber-mich/`, small byline on the
+homepage. Capture: `pnpm run test:ui` — **192/192 passed** (32 routes × six projects).
+Read: `light/desktop/ueber-mich-sec0.png`, `dark/mobile/ueber-mich-sec0.png`,
+`light/desktop/home-sec0.png`, `light/desktop/home-sec7.png`, plus live dev checks at
+390 px and 1266 px in both themes.
+
+| Severity / Status | Stelle (Datei:Zeile) | Screenshot | Befund | Vorschlag |
+|---|---|---|---|---|
+| — | `src/components/AboutIntro.astro` | `light/desktop/ueber-mich-sec0.png`, `dark/mobile/ueber-mich-sec0.png` | Large round portrait, single H1, primary CTA and three contact channels render in both themes and at mobile width; no broken image, no overflow. Live check: CTA opens `dialog#contact_modal`, Escape closes. No finding. | none |
+| — | `src/components/home/HomeIntro.astro` | `light/desktop/home-sec0.png` | Small avatar + "Mehr über mich" sits between intro and pricing link without shifting the offering cards. No finding. | none |
+| — | `src/components/Footer.astro` | `light/desktop/home-sec7.png` | Link list is now Kontakt, Impressum, Datenschutz, Instagram; Instagram is bold with an Instagram icon and external-link marker. No finding. | none |
+
+**No open findings from this round.** Known, pre-existing and unchanged: at exactly 390 px the
+header name slightly overlaps the contact button; the harness captures at 480/1024/1920 px are
+clean, manual dev checks were made at 390/1266 px. Verification: `astro check` 0 errors, `pnpm run build` 287 pages, `check_links` "No missing links
+found!", `test:unit` 133/133, `test:tools` 24/24, `ratchet check` 8/8 gates, `test:ui` 192/192.

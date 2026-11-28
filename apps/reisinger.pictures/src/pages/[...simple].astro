@@ -2,6 +2,7 @@
 import { absoluteLink } from "@reisinger/shared/utils";
 import { type CollectionEntry, getCollection, render } from "astro:content";
 
+import AboutIntro from "../components/AboutIntro.astro";
 import BaseHead from "../components/BaseHead.astro";
 import HeroBanner from "../components/HeroBanner.astro";
 import EditorialHero from "../components/pages/EditorialHero.astro";
@@ -37,6 +38,11 @@ const src = imageInfo?.src;
 // unchanged (rules/10-ui-review-findings.md, 2026-10-19 round).
 const editorialImage = post.id === "personal-branding" ? heroImage : undefined;
 
+// `/ueber-mich/` gets its own intro block (portrait + contact actions) instead
+// of the shared band, because the portrait and the direct contact channels
+// belong in tracked components rather than the local content tree (issue #69).
+const aboutIntro = post.id === "ueber-mich";
+
 // A single long German compound must not split mid-word on narrow screens.
 const isDsb = post.id === "dsb";
 
@@ -57,7 +63,8 @@ const createData: SchemaCreationFunction = (o, p, df, url) => createWebPageSchem
     <SocialImage name={heroImage} />
     <SchemaOrg createData={createData} />
   </BaseHead>
-  {heroImage && !editorialImage && <HeroBanner slot="hero" name={heroImage} alt={title} />}
+  {aboutIntro && <AboutIntro slot="hero" />}
+  {heroImage && !editorialImage && !aboutIntro && <HeroBanner slot="hero" name={heroImage} alt={title} />}
   {editorialImage ? (
     <EditorialHero title={title} description={description} imageName={editorialImage} alt={title}>
       <Published {...dates} />

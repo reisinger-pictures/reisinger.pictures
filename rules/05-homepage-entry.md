@@ -30,9 +30,16 @@ No new content is inserted above the blog beyond this commissioned entry.
   condition and existing Akt/Boudoir exception are distinct readable statements.
 - Personal Branding and Eventfotografie remain small secondary text links,
   without further promotion while the owner considers their future prominence.
-  **TFP appears only in the existing footer** (explicit owner decision): no
-  intro link, block, card, heading or button. The row has no “creative projects”
-  label. Paid private shoots take precedence; the TFP page itself is unchanged.
+  **TFP no longer appears in the homepage footer** (issue #69, 2026-11-28): the
+  footer carries only Kontakt, Impressum, Datenschutz and Instagram (LinkedIn
+  was removed as well) — see `rules/21-contact-channels.md`. Before that date the footer was the only
+  TFP entry point (owner decision 2026-10-18); no intro link, block, card,
+  heading or button exists on the homepage. Paid private shoots take precedence;
+  the TFP page itself is unchanged.
+- The introduction ends with a small byline: the owner's own portrait (`me`,
+  round avatar) plus `Mehr über mich →` to `/ueber-mich/`. It sits between the
+  intro paragraph and the `Fotoshootings & Preise` action, stays a single link
+  with a 44 px target and does not replace the offer portraits.
 - Keep the accessible `Zum Portfolio-Blog` jump to `#portfolio-blog`.
 
 ## Components and scope
