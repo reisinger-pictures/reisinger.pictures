@@ -187,6 +187,8 @@ let missingUrls = crossRefLinks
   .map(link => new URL(link, config.site));
 
 missingUrls = removeIf(missingUrls, link => link.protocol.includes("mailto") && link.pathname === "florian@reisinger.pictures");
+// Telephone links are not site routes and must not be checked against the sitemap.
+missingUrls = removeIf(missingUrls, link => link.protocol === "tel:");
 missingUrls = removeIf(missingUrls, link => link.protocol.includes("https") && !link.host.includes("reisinger.pictures"));
 missingUrls = removeIf(missingUrls, link => excludedHosts.includes(link.host) || (link.host.includes("reisinger.pictures") && link.host !== siteHost));
 missingUrls = removeIf(missingUrls, link => link.pathname.endsWith(".pdf") && (["agb", "dsb"].some(prefix => link.pathname.includes(prefix))));
