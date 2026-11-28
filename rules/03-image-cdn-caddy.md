@@ -13,9 +13,11 @@ Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
   (≥ 0.5.1): AVIF-`<source>`, dann WebP-`<source>`, dann `<img>` als WebP-Fallback.
   Attribute (`class`, `loading`, `decoding`, `data-*`) reicht `CdnImage` an das
   `<img>` weiter, Layout-Klassen an das `<picture>` via `pictureClass="contents"`.
-  Breiten, Formate, Qualität, Efforts und BaseUrl kommen ausschließlich aus
+  Breiten, Formate, Qualität und Efforts kommen ausschließlich aus
   `image-cdn-options.json`; die Integration stellt sie als `imageConfig.service.config`
-  bereit. `ResponsiveImage` hat deshalb keinen `widths`-Prop und keine eigene
+  bereit. Die BaseUrl setzt `astro.config.mjs` aus `PUBLIC_IMAGE_CDN_URL`
+  (Default `https://images.reisinger.pictures`), nicht `image-cdn-options.json`.
+  `ResponsiveImage` hat deshalb keinen `widths`-Prop und keine eigene
   srcset-/Varianten-Logik; direkte `getImage`-Aufrufe für Raster/SVG gibt es im
   Projekt nicht mehr. `resolveCdnImage()` bleibt bewusst bei WebP (Social-Meta und
   andere Verbraucher ohne `<picture>`).

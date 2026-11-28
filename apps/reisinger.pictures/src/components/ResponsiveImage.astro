@@ -52,6 +52,7 @@ const imageWithMeta = directImage as ImageWithMeta | undefined;
  * keeps the site-specific overlay/EXIF/sizes layer. See rules/03-image-cdn-caddy.md.
  */
 let source: ImageMetadata | undefined;
+let manifestMaxWidth: number | undefined;
 
 if (directImage) {
   source = directImage;
@@ -72,6 +73,11 @@ if (directImage) {
           `Lief der prebuild (process-images)?`
       );
     }
+    const variantWidths = manifestImage.variants
+      .map(variant => variant.width)
+      .filter(width => width <= manifestImage.width);
+    manifestMaxWidth = variantWidths.length > 0 ? Math.max(...variantWidths) : undefined;
+
     const sourcePath = entry.path.replace(/^\/+/, "");
     source = {
       src: sourcePath,
@@ -102,12 +108,13 @@ const darkInvert = data?.darkInvert ?? false;
 const resolvedAlt = alt ?? data?.description ?? "";
 const computedSizes = sizes ?? computeSizes(mergeBreakpoints(GALLERY_BREAKPOINTS[GalleryLayout.Full], sizeModifiers));
 
-// PhotoSwipe zooms to the largest configured variant that does not exceed the source.
+// PhotoSwipe zooms to the largest variant that actually exists. In the build the
+// manifest is authoritative; in dev the shared config lists the generated widths.
 // Astro types `service` as a union; the CDN integration installs the flat form.
 const service = imageConfig.service;
 const cdnConfig = "config" in service ? service.config : undefined;
 const configuredWidths = Array.isArray(cdnConfig?.widths) ? cdnConfig.widths as number[] : [];
-const usableWidths = configuredWidths.filter(configuredWidth => configuredWidth <= nativeWidth);
+const usableWidths = manifestMaxWidth ? [manifestMaxWidth] : configuredWidths.filter(width => width <= nativeWidth);
 const maxOptimizedWidth = usableWidths.length > 0 ? Math.max(...usableWidths) : nativeWidth;
 const maxOptimizedHeight = maxOptimizedWidth * nativeHeight / nativeWidth;
 

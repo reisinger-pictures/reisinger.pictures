@@ -22,9 +22,6 @@ export function computeSizes(sizes: NumericBreakpoints) {
   return `(max-width: ${TAILWIND_BREAKPOINTS.sm}) 100vw ${Object.entries(sizes).reverse().map(([k, columns]) => `,(min-width: ${TAILWIND_BREAKPOINTS[k as BreakpointValues]} ) calc( ${CONTAINER_SIZES[k as BreakpointValues]} / ${columns} )`).join(" ")}`;
 }
 
-export const DEFAULT_IMAGE_SIZES = [256, 640, 828, 1080, 1200, 1920, 2048];
-export const LARGEST_IMAGE_SIZE = DEFAULT_IMAGE_SIZES[DEFAULT_IMAGE_SIZES.length - 1];
-
 export function mergeBreakpoints(a: NumericBreakpoints, b?: Partial<NumericBreakpoints>): NumericBreakpoints {
   return {
     sm: (a.sm ?? 1) * (b?.sm ?? 1),
