@@ -155,3 +155,6 @@ playwright/.cache
 # UI-Review-Captures (Screenshot-Sammlungen) – lokal, werden NICHT committet
 ui-review-*/
 ui-review.*/
+
+# tear property-test failure records (replay tokens) – local only
+.tear-failures/

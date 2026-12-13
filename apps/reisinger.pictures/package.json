@@ -14,6 +14,7 @@
     "lint:fix": "eslint src --fix",
     "test": "pnpm run test:unit && pnpm run test:e2e",
     "test:unit": "vitest run",
+    "test:tear": "vitest run tear",
     "test:e2e": "pnpm run build && playwright test",
     "test:e2e:install": "playwright install chromium",
     "publish": "pnpm run build",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@all-the.rest/astro-image-cdn": "0.5.1",
     "@all-the.rest/astro-visual-cms": "0.1.3",
+    "@anomaly/tear": "^0.3.1",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@iconify-json/material-symbols": "^1.2.100",
