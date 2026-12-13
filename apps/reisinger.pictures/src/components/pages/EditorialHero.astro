@@ -1,4 +1,5 @@
 ---
+import Photoswipe from "../Photoswipe.astro";
 import ResponsiveImage from "../ResponsiveImage.astro";
 import { ResponsiveImageLoading } from "../ResponsiveImageLoading";
 
@@ -28,7 +29,7 @@ const { title, description, imageName, alt } = Astro.props;
   (rules/10-ui-review-findings.md).
 */}
 <div class="flex flex-col lg:block">
-  <figure class="order-2 lg:order-none not-prose m-0 mt-6 mx-auto mb-8 w-full max-w-lg lg:mb-6 lg:mx-0 lg:ml-10 lg:mt-0 lg:float-right lg:w-[420px] lg:max-w-none xl:w-[480px] 2xl:w-[512px]">
+  <figure class="order-2 lg:order-none not-prose m-0 mt-6 mx-auto mb-8 w-full max-w-lg cursor-zoom-in lg:mb-6 lg:mx-0 lg:ml-10 lg:mt-0 lg:float-right lg:w-[420px] lg:max-w-none xl:w-[480px] 2xl:w-[512px]" data-gallery="hero">
     <div class="aspect-[2/3] w-full overflow-hidden rounded-2xl">
       <ResponsiveImage
         name={imageName}
@@ -66,4 +67,5 @@ const { title, description, imageName, alt } = Astro.props;
   </div>
 
   <div class="clear-both" aria-hidden="true"></div>
+  <Photoswipe />
 </div>

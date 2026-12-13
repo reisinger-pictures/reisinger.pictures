@@ -57,7 +57,7 @@
 
   document.addEventListener("astro:page-load", () => {
       const lightbox = new PhotoSwipeLightbox({
-        gallery: "section[data-gallery]:not([data-clickable])",
+        gallery: "[data-gallery]:not([data-clickable])",
         children: "img:not([data-bg])",
         thumbSelector: "img[data-bg]",
         pswpModule: () => import("photoswipe")

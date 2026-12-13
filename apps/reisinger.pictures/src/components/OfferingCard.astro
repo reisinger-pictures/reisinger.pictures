@@ -1,6 +1,7 @@
 ---
 import type { NumericBreakpoints } from "@reisinger/shared/utils/Breakpoints";
 
+import Photoswipe from "./Photoswipe.astro";
 import ResponsiveImage from "./ResponsiveImage.astro";
 import { ResponsiveImageLoading } from "./ResponsiveImageLoading";
 
@@ -13,6 +14,7 @@ interface Props {
   loading?: ResponsiveImageLoading;
   sizes?: string;
   class?: string;
+  lightbox?: boolean;
 }
 
 const {
@@ -23,14 +25,16 @@ const {
   headingTag: Heading = "h2",
   loading = ResponsiveImageLoading.LAZY,
   sizes,
-  class: className
+  class: className,
+  lightbox = false
 } = Astro.props;
 
 const cardImageSizes: Partial<NumericBreakpoints> = { sm: 2, md: 2, lg: 2, xl: 2, "2xl": 2 };
 ---
 
 <figure
-  class:list={["m-0 flex h-full min-w-0 flex-col", className]}
+  class:list={["m-0 flex h-full min-w-0 flex-col", lightbox && "cursor-zoom-in", className]}
+  data-gallery={lightbox ? "hero" : undefined}
 >
   <ResponsiveImage
     name={imageName}
@@ -49,3 +53,4 @@ const cardImageSizes: Partial<NumericBreakpoints> = { sm: 2, md: 2, lg: 2, xl: 2
     </a>
   </figcaption>
 </figure>
+{lightbox && <Photoswipe />}

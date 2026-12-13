@@ -23,11 +23,11 @@ const DIRECT_PORTFOLIO_PREFIX: Record<string, string> = {
   akt: "akt",
   beauty: "beauty",
   sport: "sport",
-  "sport/american-football": "sport",
-  "sport/basketball": "sport",
+  "sport/american-football": "sport/football",
+  "sport/basketball": "sport/acsl",
   "sport/eishockey": "sport/eishockey/ice",
   "sport/fussball": "sport/fussball",
-  "sport/volleyball": "sport"
+  "sport/volleyball": "sport/volleyball"
 };
 
 /** Sport team areas that point at a more specific portfolio hub. */
@@ -35,7 +35,7 @@ const SPORT_TEAM_PORTFOLIO_PREFIX: Record<string, string> = {
   "sport/bwl": "sport/eishockey/ice",
   "sport/swl": "sport/eishockey/ice",
   "sport/lask": "sport/fussball/bundesliga",
-  "sport/oefb": "sport/fussball",
+  "sport/oefb": "sport/fussball/oefb",
   "sport/skv": "sport/fussball",
   "sport/dragons": "sport",
   "sport/vikings": "sport",

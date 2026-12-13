@@ -38,7 +38,7 @@ export default function PricingCalculatorProfi(props: Props) {
   );
 
   const contactLink = createMemo(() => {
-    let msg = "Hallo Florian,\n\nich interessiere mich für ein Shooting im Profi-Tarif.\n\n";
+    let msg = "Hallo Florian,\n\nich interessiere mich für ein Shooting im Standard-Tarif.\n\n";
     msg += "Konfiguration:\n";
     msg += "- Stunden: " + hours() + " (" + (hours() * 60) + " Minuten)\n";
     msg += "- Bilder: " + images() + " Stück\n";
@@ -50,7 +50,7 @@ export default function PricingCalculatorProfi(props: Props) {
       msg += "- Hinweis: Mit diesem Rabatt ist die Freigabe ausgewählter Bilder zur Veröffentlichung Bestandteil des Angebots (Abstimmung vor der Buchung)\n";
     }
     msg += "\nErrechneter Preis: " + price().finalPrice + " €\n\nIch freue mich auf deine Rückmeldung!\n";
-    return props.requestHref(msg, "PROFI");
+    return props.requestHref(msg, "STANDARD");
   });
 
   return (

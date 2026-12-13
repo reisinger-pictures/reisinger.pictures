@@ -16,11 +16,11 @@ describe("getPortfolioPrefix", () => {
     expect(getPortfolioPrefix("sport/swl")).toBe("sport/eishockey/ice");
     expect(getPortfolioPrefix("sport/fussball")).toBe("sport/fussball");
     expect(getPortfolioPrefix("sport/lask")).toBe("sport/fussball/bundesliga");
-    expect(getPortfolioPrefix("sport/oefb")).toBe("sport/fussball");
+    expect(getPortfolioPrefix("sport/oefb")).toBe("sport/fussball/oefb");
     expect(getPortfolioPrefix("sport/skv")).toBe("sport/fussball");
-    expect(getPortfolioPrefix("sport/american-football")).toBe("sport");
-    expect(getPortfolioPrefix("sport/basketball")).toBe("sport");
-    expect(getPortfolioPrefix("sport/volleyball")).toBe("sport");
+    expect(getPortfolioPrefix("sport/american-football")).toBe("sport/football");
+    expect(getPortfolioPrefix("sport/basketball")).toBe("sport/acsl");
+    expect(getPortfolioPrefix("sport/volleyball")).toBe("sport/volleyball");
   });
 
   it("falls back to the general sport hub for unmapped sport sub-areas", () => {
@@ -156,6 +156,54 @@ describe("selectRelatedPosts", () => {
     selectRelatedPosts(input, "sport", 3, "dragons");
     expect(input).toEqual(before);
   });
+
+  it("returns only football posts for the sport/football prefix (no fussball leakage)", () => {
+    const mixed = [
+      post("sport/football/afl/week-1-dragons-vikings", 1),
+      post("sport/fussball/bundesliga/lask-report", 9),
+      post("sport/football/afle/week-4-vikings-rams", 5),
+      post("sport/fussball/oefb/national-team-report", 8)
+    ];
+    expect(selectRelatedPosts(mixed, "sport/football").map((p) => p.id)).toEqual([
+      "sport/football/afle/week-4-vikings-rams",
+      "sport/football/afl/week-1-dragons-vikings"
+    ]);
+  });
+
+  it("returns only ÖFB posts for the sport/fussball/oefb prefix", () => {
+    const mixed = [
+      post("sport/football/afl/week-1-dragons-vikings", 9),
+      post("sport/fussball/bundesliga/lask-report", 8),
+      post("sport/fussball/oefb/national-team-report-a", 2),
+      post("sport/fussball/oefb/national-team-report-b", 6)
+    ];
+    expect(selectRelatedPosts(mixed, "sport/fussball/oefb").map((p) => p.id)).toEqual([
+      "sport/fussball/oefb/national-team-report-b",
+      "sport/fussball/oefb/national-team-report-a"
+    ]);
+  });
+
+  it("returns only acsl posts for the sport/acsl prefix", () => {
+    const mixed = [
+      post("sport/acsl/bees-astros", 2),
+      post("sport/fussball/bundesliga/lask-report", 9),
+      post("sport/football/afl/week-1-dragons-vikings", 8),
+      post("sport/acsl/finals-report", 7)
+    ];
+    expect(selectRelatedPosts(mixed, "sport/acsl").map((p) => p.id)).toEqual([
+      "sport/acsl/finals-report",
+      "sport/acsl/bees-astros"
+    ]);
+  });
+
+  it("returns an empty list for sport/volleyball when no volleyball posts exist", () => {
+    const mixed = [
+      post("sport/football/afl/week-1-dragons-vikings", 9),
+      post("sport/fussball/bundesliga/lask-report", 8),
+      post("sport/acsl/bees-astros", 7)
+    ];
+    expect(selectRelatedPosts(mixed, "sport/volleyball")).toEqual([]);
+  });
 });
 
 describe("getRelatedPostsConfig", () => {
@@ -170,11 +218,11 @@ describe("getRelatedPostsConfig", () => {
 
   it("gives the five art hubs three dated posts and a 'Neu in <Sportart>' heading", () => {
     const hubs: [string, string, string][] = [
-      ["sport/american-football", "American Football & Cheerleading", "sport"],
-      ["sport/basketball", "Basketball", "sport"],
+      ["sport/american-football", "American Football & Cheerleading", "sport/football"],
+      ["sport/basketball", "Basketball", "sport/acsl"],
       ["sport/eishockey", "Eishockey", "sport/eishockey/ice"],
       ["sport/fussball", "Fußball", "sport/fussball"],
-      ["sport/volleyball", "Volleyball", "sport"]
+      ["sport/volleyball", "Volleyball", "sport/volleyball"]
     ];
     for (const [id, name, prefix] of hubs) {
       expect(getRelatedPostsConfig(id, name)).toEqual({
@@ -191,7 +239,7 @@ describe("getRelatedPostsConfig", () => {
       ["sport/bwl", "BWL", "sport/eishockey/ice"],
       ["sport/swl", "SWL", "sport/eishockey/ice"],
       ["sport/lask", "LASK", "sport/fussball/bundesliga"],
-      ["sport/oefb", "ÖFB", "sport/fussball"],
+      ["sport/oefb", "ÖFB", "sport/fussball/oefb"],
       ["sport/skv", "SKV", "sport/fussball"]
     ];
     for (const [id, name, prefix] of teams) {

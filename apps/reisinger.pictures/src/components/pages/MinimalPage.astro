@@ -30,7 +30,7 @@ const footerProps = Astro.props;
   <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#1E5631" />
   <slot name="head" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-clip">
 <ScrollProgress client:load />
 <Header />
 <slot name="hero" />

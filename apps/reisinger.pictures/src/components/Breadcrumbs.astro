@@ -61,7 +61,7 @@ const matchingContent = (await Promise.all(
 
             return {
               path,
-              name: titleOrUndefined(cur.data) ?? toName(slug)
+              name: path === "/portfolio" ? "Portfolio" : (titleOrUndefined(cur.data) ?? toName(slug))
             };
           }
         )

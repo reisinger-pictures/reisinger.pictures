@@ -47,11 +47,11 @@ const today = new Date();
     <span class="icon-[mdi--message-text] text-3xl group-hover:animate-pulse"></span>
   </button>}
 
-  <dialog id="contact_modal" class="modal modal-bottom sm:modal-middle z-[9999]">
+  <dialog id="contact_modal" class="modal modal-bottom sm:modal-middle z-[9999]" aria-label="Kontakt">
     <div class="modal-box bg-base-100">
       <form method="dialog">
-        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">
-          <span class="icon-[mdi--close] text-xl"></span>
+        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Schließen">
+          <span class="icon-[mdi--close] text-xl" aria-hidden="true"></span>
         </button>
       </form>
       <div class="mt-4">

@@ -33,7 +33,7 @@ const dimensions = await Promise.all(images.map(async (entry) =>
     const isLandscape = dimensions[idx].width >= dimensions[idx].height;
     const promoted = isLast && idx % 2 === 0 && layout === GalleryLayout.Presentation && isLandscape;
     return (
-      <div class:list={[promoted && "xl:col-span-2"]}>
+      <div class:list={["min-w-0", promoted && "xl:col-span-2"]}>
         <ResponsiveImage
           name={isString ? entry : undefined}
           image={isString ? undefined : entry}

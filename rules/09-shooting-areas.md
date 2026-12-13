@@ -85,6 +85,14 @@ so archive, carousel and every other `ContentCard` consumer stay unchanged. The
 date itself comes from the existing `FormattedDate.astro`. SteelVolleys has no
 tagged post, so its block renders no heading — as today when a list is empty.
 
+Corrected hub/team mappings (actual portfolio ids): `sport/american-football`
+→ `sport/football`, `sport/basketball` → `sport/acsl`, `sport/volleyball` →
+`sport/volleyball` (no volleyball posts exist, so the block hides), and
+`sport/oefb` → `sport/fussball/oefb`. The overview pages for `sport/football`
+and `sport/acsl` exist in the gitignored content store
+(`src/content/portfolioOverviews/sport/football.md` / `acsl.md`), so the
+archive links `/portfolio/sport/football/` and `/portfolio/sport/acsl/` resolve.
+
 ## Portfolio post tags (`tags`, D2)
 
 The `portfolio` collection carries an optional, controlled `tags` field
