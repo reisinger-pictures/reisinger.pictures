@@ -132,6 +132,23 @@ describe("selectRelatedPosts", () => {
     expect(selectRelatedPosts(untagged, "sport", 3, "dragons")).toEqual([]);
     // A tag that has no tagged post yet (SteelVolleys) yields an empty block.
     expect(selectRelatedPosts(untagged, "sport", 3, "steelvolleys")).toEqual([]);
+    // SteelWings (swl) likewise has no tagged post yet, so its block stays empty.
+    expect(selectRelatedPosts(untagged, "sport/eishockey/ice", 3, "swl")).toEqual([]);
+  });
+
+  it("selects only BW-Linz-tagged fussball posts for the skv tag (no fussball leakage)", () => {
+    const mixed = [
+      tagged("sport/fussball/bundesliga/2025-26/bwl-svr", 1, ["skv"]),
+      tagged("sport/fussball/bundesliga/2025-26/bwl-gak", 5, ["skv"]),
+      tagged("sport/fussball/bundesliga/2025-26/bwl-scr", 3, ["skv"]),
+      tagged("sport/fussball/bundesliga-2/2026-27/spieltag-06-bwl-her", 4, ["skv"]),
+      post("sport/fussball/bundesliga/2025-26/lask-report", 9),
+      post("sport/fussball/bundesliga/2025-26/untagged-report", 8)
+    ];
+    expect(selectRelatedPosts(mixed, "sport/fussball", 2, "skv").map((p) => p.id)).toEqual([
+      "sport/fussball/bundesliga/2025-26/bwl-gak",
+      "sport/fussball/bundesliga-2/2026-27/spieltag-06-bwl-her"
+    ]);
   });
 
   it("sorts tag matches newest-first and honours the limit", () => {
@@ -234,13 +251,11 @@ describe("getRelatedPostsConfig", () => {
     }
   });
 
-  it("gives the five prefix-mapped team pages three dated posts and a 'Neu bei <Team>' heading", () => {
+  it("gives the three prefix-mapped team pages three dated posts and a 'Neu bei <Team>' heading", () => {
     const teams: [string, string, string][] = [
       ["sport/bwl", "BWL", "sport/eishockey/ice"],
-      ["sport/swl", "SWL", "sport/eishockey/ice"],
       ["sport/lask", "LASK", "sport/fussball/bundesliga"],
-      ["sport/oefb", "ÖFB", "sport/fussball/oefb"],
-      ["sport/skv", "SKV", "sport/fussball"]
+      ["sport/oefb", "ÖFB", "sport/fussball/oefb"]
     ];
     for (const [id, name, prefix] of teams) {
       expect(getRelatedPostsConfig(id, name)).toEqual({
@@ -252,23 +267,25 @@ describe("getRelatedPostsConfig", () => {
     }
   });
 
-  it("selects the four broad-prefix teams by their explicit tag only", () => {
-    const teams: [string, string, string][] = [
-      ["sport/dragons", "Dragons", "dragons"],
-      ["sport/vikings", "Vikings", "vikings"],
-      ["sport/acsl", "ACSL", "acsl"],
-      ["sport/steelvolleys", "SteelVolleys", "steelvolleys"]
+  it("selects the six broad-prefix teams by their explicit tag only", () => {
+    const teams: [string, string, string, string][] = [
+      ["sport/dragons", "Dragons", "sport", "dragons"],
+      ["sport/vikings", "Vikings", "sport", "vikings"],
+      ["sport/acsl", "ACSL", "sport", "acsl"],
+      ["sport/steelvolleys", "SteelVolleys", "sport", "steelvolleys"],
+      ["sport/skv", "SKV", "sport/fussball", "skv"],
+      ["sport/swl", "SWL", "sport/eishockey/ice", "swl"]
     ];
-    for (const [id, name, tag] of teams) {
+    for (const [id, name, prefix, tag] of teams) {
       expect(getRelatedPostsConfig(id, name)).toEqual({
-        prefix: "sport",
+        prefix,
         tag,
         limit: 3,
         heading: `Neu bei ${name}`,
         showDate: true
       });
     }
-    // The other five team pages keep their narrower prefix and get no tag.
+    // The other prefix-mapped team pages keep their narrower prefix and get no tag.
     expect(getRelatedPostsConfig("sport/bwl", "BWL").tag).toBeUndefined();
     expect(getRelatedPostsConfig("sport/lask", "LASK").tag).toBeUndefined();
   });

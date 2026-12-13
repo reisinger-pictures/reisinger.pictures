@@ -6,7 +6,7 @@
  * `sport/<sub-area>`), but all pages keep the exact same
  * `/shootings/<area-id>/` URLs. Nothing here changes content or routing: it only
  * derives the portfolio prefix used for the related posts, the D2 tag selection
- * for the four team areas that map to the broad `sport` bucket, and a
+ * for the six team/league areas that select by tag, and a
  * deterministic ordering for the private offers.
  *
  * See `rules/09-shooting-areas.md`.
@@ -44,16 +44,19 @@ const SPORT_TEAM_PORTFOLIO_PREFIX: Record<string, string> = {
 };
 
 /**
- * The four team/league areas whose only prefix is the broad `sport` bucket get
- * an explicit D2 tag instead (owner decision, `rules/11-sport-area-redesign-proposal.md`
- * §8). Each value equals its area id's team suffix and its `PortfolioTag`.
- * SteelVolleys currently has no tagged post, so its block can stay empty.
+ * The six team/league areas that select by explicit D2 tag instead of prefix
+ * (owner decision, `rules/11-sport-area-redesign-proposal.md` §8). Each value
+ * equals its area id's team suffix and its `PortfolioTag`. SKV has tagged
+ * BW-Linz posts; SteelVolleys and SteelWings (swl) currently have no tagged
+ * post, so their blocks can stay empty.
  */
 const TEAM_PORTFOLIO_TAGS: Record<string, PortfolioTag> = {
   "sport/dragons": "dragons",
   "sport/vikings": "vikings",
   "sport/acsl": "acsl",
-  "sport/steelvolleys": "steelvolleys"
+  "sport/steelvolleys": "steelvolleys",
+  "sport/skv": "skv",
+  "sport/swl": "swl"
 };
 
 /**

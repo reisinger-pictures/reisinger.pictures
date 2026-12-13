@@ -74,16 +74,19 @@ selection and presentation (`rules/11-sport-area-redesign-proposal.md` §9 step 
 | --- | --- | --- | --- | --- |
 | `sport` (overview) | prefix `sport` | 6 | `Neu im Sport` | yes |
 | 5 art hubs | prefix per mapping | 3 | `Neu in <name>` | yes |
-| 5 prefix-mapped teams | prefix per mapping | 3 | `Neu bei <name>` | yes |
-| 4 tag teams (Dragons, Vikings, ACSL, SteelVolleys) | explicit tag only | 3 | `Neu bei <name>` | yes |
+| 3 prefix-mapped teams | prefix per mapping | 3 | `Neu bei <name>` | yes |
+| 6 tag teams (Dragons, Vikings, ACSL, SteelVolleys, SKV, SteelWings) | explicit tag only | 3 | `Neu bei <name>` | yes |
 | private offers (akt, beauty, couples) | prefix per mapping | 3 | `Aktuelle Einblicke` | no |
 
 The heading reuses the entry's existing `name`; no wording is invented. The
 shared `AreaRelatedPosts.astro` block renders the heading and forwards
 `showDate` to `PortfolioCard`/`ContentCard`, whose optional date defaults **off**,
 so archive, carousel and every other `ContentCard` consumer stay unchanged. The
-date itself comes from the existing `FormattedDate.astro`. SteelVolleys has no
-tagged post, so its block renders no heading — as today when a list is empty.
+date itself comes from the existing `FormattedDate.astro`. SteelVolleys and
+SteelWings (swl, the historical AlpsHL team withdrawn before 2024/25) have no
+tagged posts, so their blocks render no heading — as today when a list is empty.
+SKV selects its tagged FC Blau-Weiß Linz posts by the `skv` tag instead of the
+broad `sport/fussball` prefix, which remains its archive-link target.
 
 Corrected hub/team mappings (actual portfolio ids): `sport/american-football`
 → `sport/football`, `sport/basketball` → `sport/acsl`, `sport/volleyball` →
@@ -97,18 +100,22 @@ archive links `/portfolio/sport/football/` and `/portfolio/sport/acsl/` resolve.
 
 The `portfolio` collection carries an optional, controlled `tags` field
 (`apps/reisinger.pictures/src/content.config.ts`). It exists for one purpose: to
-attach a post to a sport team/league area whose portfolio prefix is only the
-broad `sport` bucket — Dragons, Vikings, ACSL and SteelVolleys
+attach a post to a sport team/league area whose portfolio prefix does not
+identify the team — the broad `sport` bucket (Dragons, Vikings, ACSL,
+SteelVolleys), `sport/fussball` (SKV) or `sport/eishockey/ice` (SteelWings)
 (`rules/11-sport-area-redesign-proposal.md` §8, D2). Step 7 consumes the tags in
 the related-posts block; step 6 introduces only the field, the vocabulary and the
 evidenced assignments, and leaves the prefix mapping and the filtering unchanged.
+The prefix stays the archive-link target for the tag teams.
 
 - **Controlled vocabulary.** The allowed values are the single source of truth in
   `src/data/portfolio-tags.ts` (`PORTFOLIO_TAGS`), imported by the schema. Each
   value equals the suffix of its `/shootings/sport/<team>/` area id: `dragons`,
-  `vikings`, `acsl`, `steelvolleys`. All four are allowed by the schema even
-  where no post carries the tag yet — there is no SteelVolleys portfolio post
-  today. Never widen the vocabulary without the owner decision and the schema.
+  `vikings`, `acsl`, `steelvolleys`, `skv`, `swl`. All six are allowed by the
+  schema even where no post carries the tag yet — there is no SteelVolleys or
+  SteelWings portfolio post today, so the `steelvolleys` and `swl` blocks stay
+  empty. Ten FC Blau-Weiß Linz posts in the local content store carry `skv`.
+  Never widen the vocabulary without the owner decision and the schema.
 - **Evidence requirement.** A tag may be set only when the post's own `title`,
   `description` or body names the team or league. Never infer a tag from the
   sport, the opponent, an image slug, a filename or an unrelated page. A post
@@ -125,8 +132,9 @@ evidenced assignments, and leaves the prefix mapping and the filtering unchanged
   names two teams (e.g. the shared Dragons-vs-Vikings AFL entries) carries both
   `dragons` and `vikings`. Set every evidenced tag, in `PORTFOLIO_TAGS` order.
 - **Boundary.** Tags serve the team-area related posts only. They do not replace
-  `getPortfolioPrefix`, and the five other team pages keep their existing narrower
-  portfolio prefixes and get no tags. A tag changes no URL, no slug, no image and
+  `getPortfolioPrefix`, and the three remaining prefix-mapped team pages (BWL,
+  LASK, ÖFB) keep their existing narrower portfolio prefixes and select by
+  prefix, not by tag. A tag changes no URL, no slug, no image and
   no other frontmatter. The author-facing assignment policy lives in the
   project-local `blog-beitrag` skill.
 
