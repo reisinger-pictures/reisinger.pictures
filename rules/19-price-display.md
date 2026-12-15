@@ -86,12 +86,13 @@ Failures name the file, line number and offending snippet.
 
 ### Allowlist
 
-Only two reviewed, per-file exceptions exist, each limited to explicit amounts:
+Only one reviewed, per-file exception exists, limited to explicit amounts:
 
 | File | Reason | Amounts |
 | --- | --- | --- |
 | `src/content/simple/share.mdx` | Fixed gift-card denominations and bonus labels | 10/25/30/50/100 € |
-| `src/content/simple/agb.mdx` | Contractual backdrop-damage fee | 15 €/lm |
+
+(The former `agb.mdx` exception ended with the AGB page's removal, see rule 13.)
 
 Do not add directory globs or unrestricted files. A new exception needs a
 reason and must list the amounts it covers; anything else in these files still

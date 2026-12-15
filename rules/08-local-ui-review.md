@@ -19,7 +19,7 @@ page in full**. The manifest therefore keeps one representative per type
 (homepage, blog post, portfolio overview and its pagination, a testimonial
 detail page, a private and a sport shooting area, an area testimonials page,
 the TFP overview plus one idea, and the calculator's Standard, Flex and
-configured states) and covers all `simple` routes completely (preise, agb, dsb,
+configured states) and covers all `simple` routes completely (preise, dsb,
 impressum, ueber-mich, personal-branding, eventfotografie, share, portal,
 akt/ablauf, tfp) together with the 404 page. Direct URL loads deliberately
 review the public entry points and deep links. Redirects (`/live`,

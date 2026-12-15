@@ -53,10 +53,6 @@ const ALLOWLIST = {
     reason: "Fixed gift-card denominations and bonus labels (10/25/30/50/100 €).",
     amounts: [10, 25, 30, 50, 100],
   },
-  "src/content/simple/agb.mdx": {
-    reason: "Contractual backdrop-damage fee of 15 € per linear metre.",
-    amounts: [15],
-  },
 };
 
 /** Extract the registered token keys from `priceTokenResolvers` source text. */

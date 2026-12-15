@@ -1,5 +1,17 @@
 # Legal documents (AGB, DSB): signed PDF stays authoritative, text version on the page
 
+**AGB page removed (owner, 2026-12-15).** `/agb/` is no longer generated: the
+`agb` content collection is deleted and `[...simple].astro` excludes the `agb`
+simple id, so the page stays gone even if the git-ignored content store still
+supplies `simple/agb.mdx`. Nothing in tracked code links to `/agb/` any more
+(no nav/footer/sitemap/breadcrumb entry). The signed AGB PDF file itself was
+left unchanged on disk; deleting it (and the ignored `agb.mdx`/`agb.json` in
+the content store, plus the deployed public copy) is a separate owner step.
+Everything below applies to the DSB page, which remains. The DSB text
+reproduction's „siehe AGB" reference was removed from the page text by owner
+commission 2026-12-15 (a one-sentence deviation from the signed DSB wording;
+the signed PDF itself is unchanged).
+
 Owner commission 2026-10-18, wording: *„Wollten wir nicht die aktuellste Fassung der
 AGBs als Text anbieten + Link zur signierten Originalfassung? Gleiches für die
 Datenschutzbedingung."* This rule records how the text version is produced, what may
@@ -10,15 +22,15 @@ itself is not part of this rule (see rule 06: legal wording stays the lawyer's j
 
 | Artefact | Location | Role |
 | --- | --- | --- |
-| signed original | `apps/reisinger.pictures/public/agb/agb-1.pdf` (3 pages), `public/dsb/dsb-1.pdf` (4 pages) | **authoritative**, linked, never edited from here |
-| version metadata | `src/content/agb.json` / `dsb.json` (one entry each: `initial`, `validFrom 2026-01-01`, `filename agb-1.pdf` / `dsb-1.pdf`) | drives the PDF link and the version list |
-| text reproduction | `src/content/simple/agb.mdx` / `dsb.mdx`, section „Aktuellste Version der AGB/DSB" | the readable text on the page |
+| signed original | `apps/reisinger.pictures/public/dsb/dsb-1.pdf` (4 pages) | **authoritative** for the DSB page, linked, never edited from here. The former AGB signed PDF (`public/agb/agb-1.pdf`, 3 pages) remains on disk but is no longer linked anywhere (see removal note above) |
+| version metadata | `src/content/dsb.json` (one entry: `initial`, `validFrom 2026-01-01`, `filename dsb-1.pdf`) | drives the DSB PDF link and the version list |
+| text reproduction | `src/content/simple/dsb.mdx`, section „Aktuellste Version der DSB" | the readable text on the page |
 
 - `src/content` is git-ignored (`apps/reisinger.pictures/src/.gitignore` → `/content`).
   The whole text reproduction therefore lives in the **owner's content store**, not in
   this repository: this rule is what the repository keeps.
-- The page link is written as `` `/agb/${allAgbs[0].data.filename}` `` and follows the
-  collection, so a new entry keeps working. `allAgbs`/`allDsbs` are sorted by
+- The DSB page link is written as `` `/dsb/${allDsbs[0].data.filename}` `` and follows the
+  collection, so a new entry keeps working. `allDsbs` is sorted by
   `validFrom` **descending** (the collection schema has no `date` field), so index `[0]`
   is the newest version. **The text does not follow.** Adding a
   version requires regenerating the text below it (see „Re-generating").
@@ -129,8 +141,8 @@ build hid the whole change once.
 
 ## Re-generating when a new version arrives
 
-A new signed PDF (new `agb-2.pdf` / `dsb-2.pdf` plus a new `src/content/agb.json` /
-`dsb.json` entry) must be accompanied by a regenerated text: run `markitdown`, rebuild the
+A new signed DSB PDF (new `dsb-2.pdf` plus a new `src/content/dsb.json`
+entry) must be accompanied by a regenerated text: run `markitdown`, rebuild the
 structure, run the word comparison above and only then publish. The link follows the
 collection automatically, the text does not — a new version must never go live with the
 old text, and the old text must not be offered as the new version.
@@ -138,8 +150,8 @@ old text, and the old text must not be offered as the new version.
 ## Out of scope / open
 
 - Legal wording, amount of the texts and the DSB's truncated last line: owner/lawyer.
-- Table of contents: rule 12 — no template emits one any more, so `/agb/` and `/dsb/`
-  currently render none; a table of contents would have to be placed by hand with
+- Table of contents: rule 12 — no template emits one any more, so `/dsb/`
+  currently renders none; a table of contents would have to be placed by hand with
   `<TableOfContents />` where wanted.
 - The cryptographic validity of the embedded signatures (certificate chain, coverage of the
   byte ranges, timestamp trust) is not verified — see „Embedded digital signatures": only the

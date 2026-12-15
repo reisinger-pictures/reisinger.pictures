@@ -73,7 +73,7 @@ export default defineConfig({
       else if (path.startsWith("/tfp/") || path.startsWith("/testimonials/")) item.priority = 0.7;
       else if (path === "/preise/" || path === "/ueber-mich/") item.priority = 0.8;
       else if (path === "/portal/") item.priority = 0.7;
-      else if (path === "/impressum/" || path === "/dsb/" || path === "/agb/") item.priority = 0.3;
+      else if (path === "/impressum/" || path === "/dsb/") item.priority = 0.3;
       return item;
     }
   }),

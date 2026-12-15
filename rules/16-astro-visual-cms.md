@@ -47,7 +47,7 @@ It is a loopback-only editor plus a dev-only Astro bridge — no production CMS 
   outside the supported literal `*.md`, `*.mdx`, `**/*.md`, `**/*.mdx` set.
 * **Secondary limitations** (would still block a supported pattern): imported enums
   (`portfolio`, `testimonials`), shared `shootingAreaSchema` (`privateAreas`,
-  `sportAreas`), `simple`'s `date` expression, and `file()` loaders (`agb`, `dsb`, …).
+  `sportAreas`), `simple`'s `date` expression, and `file()` loaders (`dsb`, …).
 * Existing-source replacement is disabled, so the only possible write is exclusive
   creation of a new entry — unavailable while every collection is read-only.
 

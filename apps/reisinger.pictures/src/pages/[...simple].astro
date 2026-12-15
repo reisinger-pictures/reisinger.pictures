@@ -17,7 +17,9 @@ import { loadImage } from "../images/image-service";
 
 export async function getStaticPaths() {
   const posts = await getCollection("simple");
-  return posts.filter(post => post.id !== "index").map((post) => ({
+  // The AGB page was removed (owner, 2026-12-15): never generate `/agb/`,
+  // even if the git-ignored content store still supplies `simple/agb.mdx`.
+  return posts.filter(post => post.id !== "index" && post.id !== "agb").map((post) => ({
     params: { simple: post.id },
     props: post
   }));

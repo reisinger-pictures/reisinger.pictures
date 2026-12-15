@@ -109,14 +109,6 @@ const simple = defineCollection({
   })
 });
 
-const agb = defineCollection({
-  loader: file("src/content/agb.json"),
-  schema: z.object({
-    validFrom: z.coerce.date(),
-    filename: z.string()
-  })
-});
-
 const testimonialSummary = defineCollection({
   loader: file("src/content/testimonialSummary.json"),
   schema: z.object({
@@ -152,7 +144,6 @@ const tfp = defineCollection({
 });
 
 export const collections = {
-  agb,
   categories,
   dsb,
   faqs,

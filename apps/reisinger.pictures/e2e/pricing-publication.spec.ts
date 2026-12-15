@@ -1,13 +1,9 @@
 import { expect, type Page } from "@playwright/test";
-import { formatExactPrice, roundToPsychologicalValue } from "@reisinger/shared/utils";
+import { formatExactPrice } from "@reisinger/shared/utils";
 import {
-  basePrice,
-  flexBasePrice,
-  flexImagesIncluded,
+  calculateFlexPrice,
+  calculateStandardPrice,
   flexPrivacyBase,
-  flexPrivacyPerImage,
-  hourlyRate,
-  standardImagePriceOutdoor,
 } from "@reisinger/shared/utils/pricing";
 
 import { test } from "./helpers";
@@ -82,7 +78,7 @@ test("Standard without a discount shows no publication condition and keeps the p
   await expect(page.getByTestId("discount-publication-condition")).toHaveCount(0);
 
   // Existing totals are not altered: the UI equals the shared pricing formula.
-  const expected = roundToPsychologicalValue(basePrice + 1 * hourlyRate + STANDARD_DEFAULT_IMAGES * standardImagePriceOutdoor);
+  const expected = calculateStandardPrice({ hours: 1, images: STANDARD_DEFAULT_IMAGES, location: "outdoor" }).finalPrice;
   await expect(page.getByTestId("pricing-total")).toHaveText(`${expected} €`);
 
   const msg = await openRequestMessage(page, "Angebot anfragen");
@@ -132,7 +128,7 @@ test("Flex states the private / no-commercial scope and the agreed-publication c
   await expect(rights).toContainText("ohne kommerzielle Nutzung");
   await expect(rights).toContainText(PUBLICATION_CONDITION);
 
-  expect(await readPrice(page)).toBe(roundToPsychologicalValue(flexBasePrice));
+  expect(await readPrice(page)).toBe(calculateFlexPrice({ extraImages: 0, setup: "outdoor", isPrivacyOption: false }));
 
   const msg = await openRequestMessage(page, "Anfrage absenden");
   expect(msg).toContain("keine kommerzielle Nutzung");
@@ -147,7 +143,7 @@ test("Flex Act toggle reflects the 1:1 on-device exception in copy and request w
   await page.getByRole("tab", { name: "Flex" }).click();
 
   const baseTotal = await readPrice(page);
-  expect(baseTotal).toBe(roundToPsychologicalValue(flexBasePrice));
+  expect(baseTotal).toBe(calculateFlexPrice({ extraImages: 0, setup: "outdoor", isPrivacyOption: false }));
 
   await page.getByRole("button", { name: /Akt & Boudoir/ }).click();
   await page.getByRole("checkbox", { name: /Online-Verbot/ }).check();
@@ -162,7 +158,7 @@ test("Flex Act toggle reflects the 1:1 on-device exception in copy and request w
   await expect(page.getByText(/eigenen Geräten/).first()).toBeVisible();
 
   // Fee: flat surcharge from the shared constant — same value in copy and math.
-  const expectedOption = roundToPsychologicalValue(flexBasePrice + flexPrivacyBase + flexImagesIncluded * flexPrivacyPerImage);
+  const expectedOption = calculateFlexPrice({ extraImages: 0, setup: "outdoor", isPrivacyOption: true });
   await expect.poll(() => readPrice(page)).toBe(expectedOption);
   await expect(page.getByText(formatExactPrice(flexPrivacyBase)).first()).toBeVisible();
 

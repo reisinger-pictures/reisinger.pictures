@@ -96,11 +96,10 @@ test("an amount split by markup is still detected", async () => {
   );
 });
 
-test("allowlisted amounts pass in share.mdx and agb.mdx but not elsewhere", async () => {
+test("allowlisted amounts pass in share.mdx but not elsewhere", async () => {
   await withFixture(
     {
       "src/content/simple/share.mdx": "10 €\n25 €\n30 € Guthaben\n50 €\n100 €\nGuthaben (Max. 100 €)",
-      "src/content/simple/agb.mdx": "mindestens aber 15€ / lm",
       "src/content/simple/preise.mdx": "Indoor: 100 € pro Stunde.",
     },
     async (rootDir) => {
@@ -113,11 +112,11 @@ test("allowlisted amounts pass in share.mdx and agb.mdx but not elsewhere", asyn
 
 test("an amount outside a file's allowlist still fails", async () => {
   await withFixture(
-    { "src/content/simple/agb.mdx": "Pauschale 15€ / lm, Shooting 399 €." },
+    { "src/content/simple/share.mdx": "Guthaben 15 €." },
     async (rootDir) => {
       const { issues } = await checkPrices(rootDir, silent);
       assert.equal(issues.length, 1);
-      assert.match(issues[0], /agb\.mdx:1:.*"399 €".*covers 15 € only/);
+      assert.match(issues[0], /share\.mdx:1:.*"15 €".*covers 10\/25\/30\/50\/100 € only/);
     },
   );
 });

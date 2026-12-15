@@ -183,13 +183,6 @@ export const uiReviewConfig: UiReviewConfig = {
       expectedTitle: "Meine Tarife – Fair, transparent, flexibel",
     },
     {
-      name: "agb",
-      path: "/agb/",
-      states: ["filled"],
-      note: "simple-Seite /agb/ (AGB-Text mit eingebettetem PDF) — statisch per [...simple] gerendert, kein sinnvoller Empty-State.",
-      expectedTitle: "Allgemeine Geschäftsbedingungen für Fotoshootings (AGB)",
-    },
-    {
       name: "dsb",
       path: "/dsb/",
       states: ["filled"],

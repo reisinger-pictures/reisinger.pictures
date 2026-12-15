@@ -178,14 +178,15 @@ a later legal alignment is pending.
   the raw sum without psychological rounding. That is a **known portal defect**,
   not the reference; the public Flex keeps the intended final-total rounding. The
   portal fix is pending separate owner permission and is not mirrored here.
-- **Blast radius of the shared amounts:** `config.basePrice`, `hourlyRate` and
-  `imagesPerHour` also feed the legacy derived exports (`calculatePackagePrice`,
-  `pricingNext*`, `socialMediaSpecial`, `image1/5/10*`, `express`, `all`,
-  `maxReductionNext`, `maxPriceImage5`) and the homepage derivations. The legacy
-  exports are left untouched (no cleanup, no bonus-term change) — their derived
-  numbers simply move with the new base rates; the `/share/` ticket values
-  (`maxReductionNext`, `maxPriceImage5`) are the visible consequence and were not
-  re-worded.
+- **Blast radius of the shared amounts:** the legacy derived exports
+  (`pricingNext*`, `image1/5/10*`, `express`, `all`, `socialMediaSpecial`,
+  `maxReductionNext`, `maxPriceImage5`, `standardImagePrice*`,
+  `flexBasePrice`, `flexPrivacyPerImage`, `reportageMultiplier`, and
+  `calculatePackagePrice`) were removed 2026-12-15; the two `/share/` ticket
+  values are now computed by `nextSpecialMaxStudentSaving()` /
+  `fiveExtraImagesTicketValue()` in `pricing.ts`, and every other amount goes
+  through `calculateStandardPrice` / `calculateFlexPrice`. The share ticket
+  values move with the base rates.
 - **Student eligibility** is preserved from the source (scholars/students); only
   the rate (exact one third) and label changed.
 - **Legal alignment:** the wording here is owner-clarified marketing copy and is
