@@ -23,7 +23,7 @@ release TODO; the preview is not acceptance or publication.
 - **Explicitly out of scope:** the three private offer pages and the business pages (they are the
   quality benchmark for restraint, *not* the target composition for sport), the
   `/shootings/<area>/testimonials` template, `rules/01-naming-conventions.md`, `AGENTS.todo.md`.
-- **Evidence base:** the sources listed in the appendix were read in full via Codegraph and direct
+- **Evidence base:** the sources listed in the appendix were read in full via direct
   reads. Every factual statement about the current state below is traceable to one of them; where
   something was **not** verifiable, it is marked as such.
 
@@ -654,8 +654,8 @@ selections, names and descriptions, plus the real-URL review in step 14, remain 
         Volleyball 1). Team route `/shootings/sport/dragons/` emits only `WebPage`; each checked page
         contains exactly one `ProfessionalService` node. No UI/contrast rerun: this round changes only
         head JSON-LD. This is local testing, not step 14 owner acceptance.
-        **Collection ordering fix-round verification (2026-10-19):** CodeGraph CLI inspection confirmed
-        `SportAreaPage`, `groupSportAreas`, the hub/child map and their tests (CodeGraph MCP was unavailable).
+        **Collection ordering fix-round verification (2026-10-19):** Source and test inspection confirmed
+        `SportAreaPage`, `groupSportAreas`, the hub/child map and their tests.
         Overview item IDs now derive from the same grouped priority order as `SportAreaDirectory`; each
         hub list derives only its mapped children in that group's child priority order. Unit tests passed
         (11 files / 108 tests), package lint passed, `astro check` passed with 0 errors/warnings/hints,
