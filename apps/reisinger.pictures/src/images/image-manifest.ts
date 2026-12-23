@@ -3,7 +3,7 @@ import path from "node:path";
 
 import slugPaths from "virtual:image-slug-map";
 
-import { IMAGE_BASE_URL } from "./image-config";
+import { imageUrl } from "./image-config";
 
 /** One generated CDN variant as recorded by @all-the.rest/astro-image-cdn. */
 export type ManifestVariant = {
@@ -78,7 +78,7 @@ export function resolveCdnImage(slug: string, preferredWidth?: number): CdnImage
       ?? variants.filter(candidate => candidate.width <= preferredWidth).pop()
       ?? variants[0];
   return {
-    src: `${IMAGE_BASE_URL}/${variant.file}`,
+    src: imageUrl(variant.file),
     width: variant.width,
     height: variant.height,
     format: variant.format,

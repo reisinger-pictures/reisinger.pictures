@@ -1,7 +1,7 @@
 ---
 import { absoluteLink } from "@reisinger/shared/utils";
 
-import { IMAGE_BASE_URL } from "../images/image-config";
+import { imageUrl } from "../images/image-config";
 import { getManifestImage } from "../images/image-manifest";
 import type { Organization, Person, SchemaCreationFunction } from "./SchemaOrg";
 
@@ -39,7 +39,7 @@ const logoVariant = logoManifest.variants.find(variant => variant.format === "we
 if (!logoVariant) {
   throw new Error("SchemaOrg: logo has no WebP variant in manifest");
 }
-const logoCdnPath = `${IMAGE_BASE_URL}/${logoVariant.file}`;
+const logoCdnPath = imageUrl(logoVariant.file);
 const logoUrl = absoluteLink(url, logoCdnPath);
 
 const me: Person = {
@@ -77,7 +77,7 @@ const business = {
   "@type": "ProfessionalService",
   name: "Fotograf Florian Reisinger",
   description:
-    "Professionelle Portrait-, Beauty-, Akt-, Boudoir- und Paar-Shootings in Linz und Wien. Einzelporträts für Selbstständige, Führungskräfte und Speaker (Personal Branding, im Aufbau). Sport- und Eventfotografie für Vereine und Sponsoren.",
+    "Professionelle Portrait-, Beauty-, Boudoir-, Fine-Art-, Akt- und Paar-Shootings in Linz und Wien. Einzelporträts für Selbstständige, Führungskräfte und Speaker (Personal Branding, im Aufbau). Sport- und Eventfotografie für Vereine und Sponsoren.",
   url: siteUrl,
   image: logoUrl,
   telephone: "+43 670 201 77 10",
@@ -109,7 +109,7 @@ const business = {
     "American-Football-Fotografie",
     "Portraitfotografie",
     "Beautyfotografie",
-    "Akt- und Boudoirfotografie",
+    "Boudoir-, Fine-Art- und Aktfotografie",
     "Paarfotografie",
     "Personal Branding",
     "Eventfotografie"
