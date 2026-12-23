@@ -158,3 +158,9 @@ ui-review.*/
 
 # tear property-test failure records (replay tokens) – local only
 .tear-failures/
+
+# Wrangler / Cloudflare Pages local state and secrets – local only
+**/.wrangler/
+**/.dev.vars
+**/.env
+**/.env.*

@@ -19,12 +19,14 @@ allowBuilds:
   esbuild: true
   exifreader: true
   sharp: true
+  workerd: true
 
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - esbuild
   - exifreader
   - sharp
+  - workerd
 
 minimumReleaseAgeExclude:
   - '@astrojs/check@0.9.11'

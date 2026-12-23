@@ -77,7 +77,7 @@ a later legal alignment is pending.
   build** and writes the checked-in snapshot
   `packages/shared/data/portal-license-terms.ts`. It is the first step of
   `prebuild` (`import-portal-license-terms.ts` → `add-metadata.mjs` →
-  `process-images.mjs`), so `pnpm run build` and `pnpm run publish` always load
+  `process-images.mjs`), so `pnpm run build` always loads
   the live prices. `pnpm run import:portal-terms` still exists for a manual run
   (same code, same result).
 - The endpoint is **public — no auth, no credentials, no cookies**. There is

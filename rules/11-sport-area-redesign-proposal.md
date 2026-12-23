@@ -171,9 +171,10 @@ Legend: **[both]** = overview and sub-area pages · **[ov]** = `/shootings/sport
   the overview or is reduced to the 6–8 strongest, since section 4 already shows fresh posts
   (**decision D4**).
 - **7 — Kundenstimmen.** The one existing `testimonials` entry, wrapped in `AreaSection` the way the
-  private pages already do. Note: only **2** testimonials of type `sport` exist, so
-  `FeaturedTestimonials` never renders its "Alle N Bewertungen lesen" button
-  (`length > 2` is false) — today and after the redesign.
+  private pages already do. There are **2** testimonials of type `sport`; because the category has
+  more reviews than the one featured preview, `FeaturedTestimonials` now renders the
+  "Alle 2 Bewertungen lesen" link to `/shootings/sport/testimonials/` (condition:
+  `categoryTestimonials.length > featuredTestimonials.length`).
 - **8 — Weg zum Auftrag.** See 4.5.
 
 ### 4.3 `/shootings/sport/<sub-area>/` (art hub, e.g. `eishockey`, `fussball`)
@@ -665,8 +666,8 @@ selections, names and descriptions, plus the real-URL review in step 14, remain 
         per route. No UI/contrast rerun: this round changes only JSON-LD ordering. This is local testing,
         not step 14 owner acceptance; all manual name, description and gallery-selection review TODOs
         remain open.
-14. **Owner review of real URLs** in dev before anything is committed or published. Publishing
-    (`pnpm publish` / `sync.sh`) remains a separate, explicitly requested step
+14. **Owner review of real URLs** in dev before anything is committed or deployed. Deployment
+    (`pnpm run deploy`) remains a separate, explicitly requested step
     (`AGENTS.md` §6).
 
 ### Carried items (recorded 2026-10-18) — both closed 2026-10-20

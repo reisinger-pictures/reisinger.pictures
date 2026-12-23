@@ -1,0 +1,6 @@
+# Cloudflare Pages (Direct Upload) configuration.
+# The complete site build (including image optimization) runs locally; only the
+# contents of ./dist are uploaded. See README.md for deployment and rollback.
+name = "reisinger-pictures"
+compatibility_date = "2026-12-23"
+pages_build_output_dir = "./dist"
