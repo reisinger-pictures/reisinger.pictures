@@ -1,10 +1,16 @@
 # Image hosting split across Cloudflare Pages projects
 
-**Status:** Empfehlung, nicht implementiert
+**Status:** In Arbeit (prepared and verified as a dry run, not cut over)
 
 Goal: move `images.reisinger.pictures` off the VPS onto Cloudflare Pages without
-exceeding the Pages Free limits, while keeping the number of deployments per
-publish low. The website (`reisinger.pictures`) already runs on Pages.
+exceeding the Pages Free limits. The website (`reisinger.pictures`) already runs
+on Pages.
+
+Implementation: `image-hosts.json`, `packages/tools/scripts/image-hosts.mjs`,
+`rewrite-image-hosts.mjs`, `stage-image-hosts.mjs`, `verify-image-hosts.mjs` and
+`apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy:split`,
+`pnpm run deploy:split:dry-run`). Custom domains per group are a one-time setup
+at cutover.
 
 ## Current numbers (2026-12-23)
 
@@ -17,7 +23,11 @@ publish low. The website (`reisinger.pictures`) already runs on Pages.
 
 - **20,000 files per deployment** - the binding limit; we are 12,888 files over
 - 25 MiB per file - not an issue (max 2.9 MB)
-- 500 deployments per month - matters for the split design
+- **500 builds per month** - applies to Git-integration builds only. We use
+  Direct Upload, whose deployments are not builds and do not count against it.
+- deployment retention: 30 days, plus the 100 most recent and the current
+  production deployment
+- 100 Pages projects per account
 - unlimited requests and bandwidth
 - There is **no 10 GB limit on Pages**; the 10 GB free allowance belongs to R2.
   R2 has no file-count limit but also no hard spend cap.
@@ -47,24 +57,26 @@ publish low. The website (`reisinger.pictures`) already runs on Pages.
 
 ### 3. Fewer deployments
 
-- The 500/month limit is comfortable if unchanged groups are skipped. A new
-  image touches exactly one group per format, so a normal publish is 2 image
-  deployments + 1 website deployment (with a format split), not 16.
-- Change detection is cheap: paths are content-hashed, so a hash of the sorted
-  path list per group is a reliable "did this group change?" signal. State lives
-  in a gitignored file (`.imagecache/pages-hosts.json`).
+- Deployments via Direct Upload are **not** subject to the 500/month build
+  limit; that limit only applies to Git-integration builds. Many Pages projects
+  are therefore not a quota problem (the project limit is 100 per account).
+- Change detection is still worthwhile for speed, not for quota: paths are
+  content-hashed, so a hash of the sorted path list per group is a reliable
+  "did this group change?" signal. State lives in a gitignored file
+  (`.imagecache/pages-hosts.json`).
+- What does cost effort is doing 16 uploads for a one-image publish. Deploy
+  only the groups that changed.
 
 ## Recommendation
 
-Start with a **format split into two groups**, but implement it behind a
-**stable mapping table** (`image-hosts.json`) from day one:
-
-```json
-{
-  "avif": "avif.images.reisinger.pictures",
-  "webp": "webp.images.reisinger.pictures"
-}
-```
+Split by **hash prefix**. The Pages project count is not a practical constraint
+(100 projects per account) and Direct Upload deployments do not consume the
+500/month build quota, so there is no reason to optimise for the smallest
+number of projects. Start with **16 groups keyed by the first hex nibble**
+(`0`-`f`): ~2,000 files each, ~10x headroom. The mapping table
+(`image-hosts.json`) maps each two-character prefix to a host, so a prefix can
+later move to a new group when a project approaches 16,000 files - a two-phase
+change (deploy the new group, deploy the new HTML, then prune the old files).
 
 The URL rewrite is a deterministic post-build step over text output
 (`https://images.reisinger.pictures/<2hex>/<hash>_<w>.avif` ->
@@ -77,31 +89,39 @@ that an append-only, two-phase change: deploy the new group first, then the new
 HTML, then remove old files. Format split first is cheaper to operate than 16
 prefix subdomains, and it scales into the same table.
 
-## Implementation sketch
+## Implementation
 
-1. `apps/reisinger.pictures/image-hosts.json` - format/prefix -> host mapping.
-2. `packages/tools/scripts/rewrite-image-hosts.mjs` - rewrite absolute image
-   URLs in `dist/**/*.{html,xml,json,txt,css,js}` after the build.
-3. `packages/tools/scripts/split-image-hosts.mjs` - create hardlinked staging
-   trees (`.pagesdist/<group>/`, one `_headers` with `immutable` caching), and
-   write/compare the per-group manifest state.
-4. `scripts/deploy-pages.sh` - build -> rewrite -> stage -> deploy changed image
-   groups -> deploy `dist` -> update state.
-5. Two Pages projects (`reisinger-images-avif`, `reisinger-images-webp`) with
-   custom domains `avif.images.reisinger.pictures` / `webp.images...`, each a
-   proxied CNAME to its `*.pages.dev` host. `images.reisinger.pictures` keeps
-   pointing at the VPS until the cutover is verified, so old HTML keeps working.
-6. Verification: extract every image URL from `dist`, map it back to a file in
-   the matching staging tree, and sample-request one URL per host over HTTPS.
+1. `apps/reisinger.pictures/image-hosts.json` - group -> { prefixes, host, Pages project }.
+2. `packages/tools/scripts/image-hosts.mjs` - shared loader/validator, URL
+   rewrite (`rewriteImageHosts`) and staging into hardlinked trees.
+3. `rewrite-image-hosts.mjs` - rewrite absolute image URLs in the built site
+   (idempotent fallback; a no-op once the library emits group hosts).
+4. `stage-image-hosts.mjs` - hardlinked `.pagesdist/<group>/` trees with a
+   per-group `_headers` (immutable caching) and a change manifest.
+5. `verify-image-hosts.mjs` - every mapped URL in `dist` must exist in its group
+   tree; fails if any URL still points at the old host.
+6. `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy:split`,
+   `--dry-run` for the prepared path) - build -> rewrite -> stage -> verify ->
+   deploy changed groups (creating missing Pages projects) -> deploy the website
+   -> save the group state to `.imagecache/pages-hosts.json`.
+7. The library `@all-the.rest/astro-image-cdn` (0.6.0) resolves `baseUrlGroups`
+   itself, so `astro.config.mjs` can emit group hosts directly.
 
-## Cutover and rollback
+Verified dry run (2026-12-23): 302 pages built, 95,332 image URLs mapped to the
+16 groups, 0 missing, 0 left on the old host, ~2,000 files per group.
 
-- Deploy all image groups, verify their `*.pages.dev` hosts, add the custom
-  domains, verify HTTPS on the subdomains.
-- Then deploy the rewritten website HTML (the `deploy` command does this in
-  order). `images.reisinger.pictures` still resolves to the VPS meanwhile.
-- Rollback: redeploy the previous `dist` (old absolute URLs), keep the VPS as is.
-- Only after a stable period remove the VPS image CDN and the wildcard fallback.
+## Cutover checklist (one-time, not executed yet)
+
+1. `pnpm run deploy:split` (creates `reisinger-images-0` ... `reisinger-images-f`
+   and deploys all 16 groups, then the website).
+2. Add a custom domain per group (`<x>.images.reisinger.pictures`) in each Pages
+   project (dashboard; Wrangler 4.176 has no `pages domain` command). Cloudflare
+   creates the proxied CNAME automatically because the zone is in the account.
+3. Verify HTTPS and one image URL per host, then confirm the website HTML.
+4. Keep `images.reisinger.pictures` -> VPS untouched until step 3 is stable.
+
+Rollback: redeploy the previous `dist` (old absolute URLs still point at
+`images.reisinger.pictures`), which keeps the VPS path working unchanged.
 
 ## Open decisions
 

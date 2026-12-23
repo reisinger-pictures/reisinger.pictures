@@ -1,0 +1,21 @@
+{
+  "sourceHost": "images.reisinger.pictures",
+  "groups": {
+    "0": { "prefixes": ["0"], "host": "0.images.reisinger.pictures", "project": "reisinger-images-0" },
+    "1": { "prefixes": ["1"], "host": "1.images.reisinger.pictures", "project": "reisinger-images-1" },
+    "2": { "prefixes": ["2"], "host": "2.images.reisinger.pictures", "project": "reisinger-images-2" },
+    "3": { "prefixes": ["3"], "host": "3.images.reisinger.pictures", "project": "reisinger-images-3" },
+    "4": { "prefixes": ["4"], "host": "4.images.reisinger.pictures", "project": "reisinger-images-4" },
+    "5": { "prefixes": ["5"], "host": "5.images.reisinger.pictures", "project": "reisinger-images-5" },
+    "6": { "prefixes": ["6"], "host": "6.images.reisinger.pictures", "project": "reisinger-images-6" },
+    "7": { "prefixes": ["7"], "host": "7.images.reisinger.pictures", "project": "reisinger-images-7" },
+    "8": { "prefixes": ["8"], "host": "8.images.reisinger.pictures", "project": "reisinger-images-8" },
+    "9": { "prefixes": ["9"], "host": "9.images.reisinger.pictures", "project": "reisinger-images-9" },
+    "a": { "prefixes": ["a"], "host": "a.images.reisinger.pictures", "project": "reisinger-images-a" },
+    "b": { "prefixes": ["b"], "host": "b.images.reisinger.pictures", "project": "reisinger-images-b" },
+    "c": { "prefixes": ["c"], "host": "c.images.reisinger.pictures", "project": "reisinger-images-c" },
+    "d": { "prefixes": ["d"], "host": "d.images.reisinger.pictures", "project": "reisinger-images-d" },
+    "e": { "prefixes": ["e"], "host": "e.images.reisinger.pictures", "project": "reisinger-images-e" },
+    "f": { "prefixes": ["f"], "host": "f.images.reisinger.pictures", "project": "reisinger-images-f" }
+  }
+}

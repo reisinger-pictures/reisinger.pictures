@@ -2,7 +2,7 @@
 
 ## Kontext
 Bilder werden im Astro-Build nach `.imagedist/` geschrieben und via `rsync` (siehe
-`apps/reisinger.pictures/sync-images.sh`) auf den Remote `reisinger.pictures:` (Server-Pfad
+`apps/reisinger.pictures/sync-images.sh`) auf den Remote `vps.reisinger.pictures` (Server-Pfad
 `/srv/websites/images.reisinger.pictures`) hochgeladen. Ausgeliefert werden sie über
 Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
 

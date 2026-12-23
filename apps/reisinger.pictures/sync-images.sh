@@ -55,9 +55,11 @@ fi
 unset _rsync_version
 
 # --- Configuration ----------------------------------------------------------
-# Note: the SFTP chroot is gone, hence the full path.
+# Note: the SFTP chroot is gone, hence the full path. The apex domain now points
+# at Cloudflare Pages, so server access goes through the dedicated VPS alias.
+IMAGES_HOST="${IMAGES_HOST:-vps.reisinger.pictures}"
 SITES="/home/webadmin/websites"
-IMAGES_DEST="root@reisinger.pictures:${SITES}/images.reisinger.pictures/"
+IMAGES_DEST="root@${IMAGES_HOST}:${SITES}/images.reisinger.pictures/"
 
 # Connection reuse: with tens of thousands of image files this avoids one SSH
 # handshake per file.

@@ -8,6 +8,8 @@
     "build": "pnpm --filter reisinger.pictures build",
     "deploy": "pnpm --filter reisinger.pictures run deploy",
     "deploy:preview": "pnpm --filter reisinger.pictures run deploy:preview",
+    "deploy:split": "pnpm --filter reisinger.pictures run deploy:split",
+    "deploy:split:dry-run": "pnpm --filter reisinger.pictures run deploy:split:dry-run",
     "build:reisinger.pictures": "pnpm --filter reisinger.pictures exec astro check && pnpm --filter reisinger.pictures build",
     "test:screenshots": "pnpm exec playwright test -c playwright.screenshots.config.ts",
     "test:ui": "pnpm exec playwright test -c playwright.screenshots.config.ts",

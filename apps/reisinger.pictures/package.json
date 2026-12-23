@@ -20,7 +20,9 @@
     "deploy": "pnpm run build && ./sync-images.sh upload && pnpm run deploy:pages && ./sync-images.sh prune",
     "deploy:pages": "wrangler pages deploy dist --project-name reisinger-pictures --branch main",
     "deploy:preview": "pnpm run build && wrangler pages deploy dist --project-name reisinger-pictures --branch preview",
-    "deploy:images": "./sync-images.sh"
+    "deploy:images": "./sync-images.sh",
+    "deploy:split": "./scripts/deploy-pages.sh",
+    "deploy:split:dry-run": "./scripts/deploy-pages.sh --dry-run"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
