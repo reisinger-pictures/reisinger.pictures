@@ -33,15 +33,15 @@ export default defineConfig({
   image: {
     dangerouslyProcessSVG
   },
-  // The friend deep link `/preise/friends` is NOT handled here: it is a
-  // server-side redirect in the Caddyfile (caddyfile repo, `reisinger.pictures`
-  // block) that answers with 302 directly — the Astro meta-refresh created a
-  // white interstitial ("flicker") and loaded two pages.
-  // Owner decision 2026-10-19, rules/06-pricing-publication.md, rules/07-pricing-url-state.md.
+  // DELIBERATELY DUPLICATED with `public/_redirects` → `dist/_redirects`:
+  // both point to the same target. Cloudflare's server-side 302 takes
+  // precedence in production; this Astro redirect is the fallback for
+  // dev/preview and migration (a static meta-refresh, not an HTTP 302).
+  // Keep both targets in sync. Owner decision 2026-12-24.
+  // Legacy redirects (/live, /privat/preise, /tfp/resident-model) were removed
+  // on 2026-12-24 because they are no longer needed.
   redirects: {
-    "/live": "/portal",
-    "/privat/preise": "/preise",
-    "/tfp/resident-model": "/tfp/"
+    "/preise/friends": "/preise/?tarif=flex&code=friend&friend=true"
   },
   site: SITE_URL,
   cacheDir: "./.cache",

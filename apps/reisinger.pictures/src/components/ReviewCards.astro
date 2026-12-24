@@ -4,16 +4,20 @@ import { getEntry } from "astro:content";
 import ReviewCard from "./ReviewCard.astro";
 import { type ReviewProps } from "./Types";
 
-type  Props = { slugs: string[], class?: string } & ReviewProps
-const { slugs, class: clazz, ...reviewProps } = Astro.props;
+type Props = { slugs: string[], class?: string } & ReviewProps
+const { slugs, class: clazz, equalHeight = false, ...reviewProps } = Astro.props;
 const r = await Promise.all(slugs
   .filter(e => e !== undefined)
   .map(e => getEntry("testimonials", e))
   .filter(e => e !== undefined));
 ---
-<div class:list={[{ "mx-2 xl:columns-2 xl:gap-x-4": r.length > 1 }, clazz]}>
+<div class:list={[
+  { "mx-2 xl:columns-2 xl:gap-x-4": r.length > 1 && !equalHeight },
+  { "mx-auto grid grid-cols-1 gap-4 md:grid-cols-2": equalHeight && r.length > 1 },
+  clazz
+]}>
   {r.map((e) =>
-    <div class="mb-4 w-full break-inside-avoid">
+    <div class:list={["w-full", { "mb-4 break-inside-avoid": !equalHeight, "h-full": equalHeight }]}>
       <ReviewCard {...e} {...reviewProps} />
     </div>)}
 </div>

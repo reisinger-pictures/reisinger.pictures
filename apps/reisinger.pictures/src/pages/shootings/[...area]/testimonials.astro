@@ -54,6 +54,6 @@ const slugs = reviews.map(r => r.id);
     </div>
   }
 
-  <ReviewCards slugs={slugs} displayLargeImage={true} showDetailLink />
+  <ReviewCards slugs={slugs} displayLargeImage={true} showDetailLink equalHeight={type === "sport"} />
 
 </MinimalPage>

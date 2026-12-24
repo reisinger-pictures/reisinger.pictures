@@ -296,15 +296,18 @@ test("the friend deep link target opens the Flex tariff with the friend discount
   await expect(page.getByTestId("pricing-total")).toHaveText("169 €");
 });
 
-test("the friend deep link is not a page of the site and not in the sitemap", async ({ page }) => {
-  // The deep link is a redirect at the server, so the site has no page for it:
-  // it must not appear in the sitemap, and no route may answer it.
+test("the friend deep link is a redirect, not a sitemap page", async ({ page }) => {
+  // Production serves a 302 from `_redirects`; Astro emits a meta-refresh
+  // fallback for dev/preview and migration (owner decision 2026-12-24).
+  // It is not a content page and must not enter the sitemap.
   const sitemap = await page.request.get("/sitemap-0.xml");
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).not.toContain("/preise/friends");
 
   const response = await page.request.get("/preise/friends");
-  expect(response.status()).toBe(404);
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('http-equiv="refresh"');
+  expect(await response.text()).toContain("/preise/?tarif=flex&amp;code=friend&amp;friend=true");
 });
 
 test("Standard example inquiry preserves its 339 € configuration on close/reload", async ({ page }) => {

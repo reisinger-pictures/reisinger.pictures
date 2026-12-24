@@ -73,15 +73,6 @@ test("links every idea to its own detail page and offers the paid alternative", 
   await expect(page.locator('main a[href="/shootings/beauty/"]')).toBeVisible();
 });
 
-test("redirects the removed Resident Model URL to the overview", async ({ page }) => {
-  for (const url of ["/tfp/resident-model", "/tfp/resident-model/"]) {
-    await page.goto(url);
-
-    await expect(page).toHaveURL(/\/tfp\/?$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("TFP Shootings in Linz");
-  }
-});
-
 test("opens the contact form prefilled for an idea without sending a request", async ({ page }) => {
   let requests = 0;
   await page.route("**/form.reisinger.pictures/**", (route) => {

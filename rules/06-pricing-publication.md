@@ -6,6 +6,14 @@ contracts) is changed. The **amount** part aligns the public calculator with the
 portal's live settings (see "Source sync"). Legal wording stays the lawyer's job;
 a later legal alignment is pending.
 
+**Owner decision 2026-12-24 (supersedes public Flex promotion):** The displayed
+price is **always Standard**. Flex is internal gap-filling and appears only as
+the secondary tab inside the `/preise/` calculator; no homepage Flex card, no
+Flex teaser (`PricingTeaser` prop removed), no Flex amount in genre FAQs or
+Sport FAQ. The publication rule below still governs any discounted offer, and
+genre/FAQ copy now states the Standard-without-discount context explicitly. See
+`apps/reisinger.pictures/AGENTS.md`.
+
 ## Standard tariff
 - The **Standard tariff serves private and business clients alike** under the
   agreed use. Do not invent a precise commercial-licence scope for Standard.
@@ -166,12 +174,12 @@ a later legal alignment is pending.
   1:1 on-device exception when Act + the option is flagged).
 
 ## Deliberately unchanged (inspected, reported)
-- `src/content/simple/share.mdx` (legacy referral/bonus programme): left as is.
-  Its bonus amounts, free offers and legacy-product wording are unrelated to this
-  rule; its program semantics stay ambiguous and are **not** re-invented here.
-- Other content touchpoints (e.g. `src/content/simple/akt/ablauf/index.mdx`,
-  "Veröffentlichung? Nur mit deinem Ja!") already match "publication only with
-  consent" and are not modified.
+- `src/content/simple/share.mdx` was deleted on 2026-12-24 at the owner's
+  request; the legacy referral/bonus programme will be solved separately. Its
+  dead helpers (`nextSpecialMaxStudentSaving`, `fiveExtraImagesTicketValue`) and
+  `packages/shared/components/Ticket.astro` were removed with it.
+- `src/content/simple/akt/ablauf/index.mdx` ("Veröffentlichung? Nur mit deinem
+  Ja!") now names the Standard-without-discount context and links `/preise/`.
 
 ## Pending / open points
 - **Portal Flex rounding defect:** the portal's `calculateB2CFlexPrice` returns
@@ -182,11 +190,9 @@ a later legal alignment is pending.
   (`pricingNext*`, `image1/5/10*`, `express`, `all`, `socialMediaSpecial`,
   `maxReductionNext`, `maxPriceImage5`, `standardImagePrice*`,
   `flexBasePrice`, `flexPrivacyPerImage`, `reportageMultiplier`, and
-  `calculatePackagePrice`) were removed 2026-12-15; the two `/share/` ticket
-  values are now computed by `nextSpecialMaxStudentSaving()` /
-  `fiveExtraImagesTicketValue()` in `pricing.ts`, and every other amount goes
-  through `calculateStandardPrice` / `calculateFlexPrice`. The share ticket
-  values move with the base rates.
+  `calculatePackagePrice`) were removed 2026-12-15; every amount goes through
+  `calculateStandardPrice` / `calculateFlexPrice`. The former `/share/` ticket
+  helpers were removed with that page on 2026-12-24.
 - **Student eligibility** is preserved from the source (scholars/students); only
   the rate (exact one third) and label changed.
 - **Legal alignment:** the wording here is owner-clarified marketing copy and is

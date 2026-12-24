@@ -21,9 +21,10 @@ order: 1
 The answer is a Markdown paragraph.
 ```
 
-- `category` is one of `beauty`, `couples`, `akt`, `personal-branding`,
+- `category` is one of `beauty`, `couples`, `akt`, `tfp`, `personal-branding`,
   `sport` (`FAQ_CATEGORY_IDS` in `src/data/faq.ts`). It matches the slug of the
-  page that renders it.
+  page that renders it. `tfp` is rendered on the TFP overview `/tfp/`
+  (`src/content/simple/tfp.mdx`) via `<FaqSection category="tfp" />`.
 - `order` is the display position inside its category (1..n); an entry without
   an order sorts last (`9999`).
 - The filename is the entry id (e.g. `beauty-was-kostet`) and therefore part of

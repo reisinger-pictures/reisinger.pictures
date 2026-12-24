@@ -128,31 +128,24 @@ test("shows the centrally derived pricing card without a hardcoded minimum", asy
   await expect(intro.getByText(/Beispielpreis, kein Mindestpreis/)).toBeVisible();
   await expect(intro.getByText(/kein Mindestpreis/)).toBeVisible();
 
-  // Flex: subordinate creative private sessions; the discount is tied to
-  // agreed publication (conditions explained on /preise/).
-  await expect(intro.getByText("Kreative Privat-Sessions ab")).toBeVisible();
-  await expect(intro.getByText(/keine kommerzielle Bildnutzung/)).toBeVisible();
-  await expect(
-    intro.getByText(/Vergünstigter Tarif gegen vereinbarte Bildveröffentlichung/),
-  ).toBeVisible();
-  await expect(intro.getByText(/Online-Verzicht bei Akt & Boudoir/)).toBeVisible();
+  // Owner decision 2026-12-24: Standard is the only displayed price; Flex is
+  // internal gap-filling and never advertised on the homepage.
+  await expect(intro.getByText(/Ohne Rabatt veröffentliche ich kein Bild/)).toBeVisible();
+  await expect(intro.getByText(/€\s?149/)).toHaveCount(0);
+  await expect(intro.getByRole("link", { name: "Flex berechnen" })).toHaveCount(0);
 
   await expect(intro.getByText(/€\s?339(?:,00)?$/)).toBeVisible();
-  await expect(intro.getByRole("heading", { name: /Flex.*€\s?149(?:,00)?$/ })).toBeVisible();
 
   await expect(
     page.locator('main a[href="/preise/?tarif=standard&h=1&img=15&location=outdoor"]').first(),
   ).toBeVisible();
-  await expect(intro.getByRole("link", { name: "Flex berechnen" })).toHaveAttribute("href", "/preise/?tarif=flex");
   await expect(intro.getByRole("link", { name: "Bedingungen", exact: true })).toHaveCount(0);
   await expect(intro.getByRole("link", { name: "Standard berechnen" })).toHaveClass(/btn-primary/);
-  await expect(intro.getByRole("link", { name: "Flex berechnen" })).toHaveClass(/btn-outline/);
   await expect(intro.getByText("1 Stunde · 15 bearbeitete Bilder · Outdoor")).toBeVisible();
 });
 
 for (const { link, tariff, amount } of [
-  { link: "Standard berechnen", tariff: "Standard", amount: "339 €" },
-  { link: "Flex berechnen", tariff: "Flex", amount: "149 €" }
+  { link: "Standard berechnen", tariff: "Standard", amount: "339 €" }
 ]) {
   test(`reproduces the advertised ${tariff} amount through its homepage link`, async ({ page }) => {
     await page.goto("/");

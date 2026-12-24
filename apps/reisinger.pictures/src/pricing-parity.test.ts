@@ -4,12 +4,10 @@ import {
   basePrice,
   calculateFlexPrice,
   calculateStandardPrice,
-  fiveExtraImagesTicketValue,
   flexImagePrice,
   flexPrivacyBase,
   flexSetupSurcharge,
-  hourlyRate,
-  nextSpecialMaxStudentSaving
+  hourlyRate
 } from "@reisinger/shared/utils/pricing";
 import { describe, expect, it } from "vitest";
 
@@ -181,30 +179,5 @@ describe("Portal terms snapshot link (single source, no duplicated constants)", 
     expect(flexSetupSurcharge).toBe(Number(t.srp_setup_fee) / 100);
     expect(flexImagePrice).toBe(Number(t.srp_extra_image_fee) / 100);
     expect(flexPrivacyBase).toBe(Number(t.srp_privacy_fee) / 100);
-  });
-});
-
-describe("Legacy share-ticket valuations (computed via the calculator utilities)", () => {
-  it("pins nextSpecialMaxStudentSaving to the snapshot student saving (150)", () => {
-    // Snapshot: base 5000c, hourly 10000c, indoor 6/h, outdoor 8/h. Both former
-    // n*xt examples (1.5 h / 15 indoor, 1.5 h / 20 outdoor) give a 449 € package
-    // and a 299 € student price, i.e. a 150 € saving — computed independently
-    // here in cents via the portal reproduction above.
-    const indoor = portalStandardCents({ durationMinutes: 90, images: 15, location: "indoor", discountPercent: 100 / 3 });
-    const outdoor = portalStandardCents({ durationMinutes: 90, images: 20, location: "outdoor", discountPercent: 100 / 3 });
-    const expected = Math.max(euro(indoor.packageCents - indoor.finalCents), euro(outdoor.packageCents - outdoor.finalCents));
-    expect(expected).toBe(150);
-    expect(nextSpecialMaxStudentSaving()).toBe(expected);
-    expect(nextSpecialMaxStudentSaving()).toBe(150);
-  });
-
-  it("pins fiveExtraImagesTicketValue to the snapshot indoor image price (125)", () => {
-    // Snapshot: hourly 10000c (= 100 €), indoor 6 images/h, so the former
-    // image5Indoor formula (100 / 6) * 5 * 1.5 is 125 €.
-    const t = portalLicenseTerms.terms;
-    const expected = (Number(t.calc_hourly_rate) / 100 / Number(t.calc_images_per_hour)) * 5 * 1.5;
-    expect(fiveExtraImagesTicketValue()).toBeCloseTo(expected);
-    expect(fiveExtraImagesTicketValue()).toBeCloseTo(125);
-    expect(roundToPsychologicalValue(fiveExtraImagesTicketValue())).toBe(125);
   });
 });

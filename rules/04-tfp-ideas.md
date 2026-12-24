@@ -31,6 +31,9 @@
 ## Removed Resident Model offer and its URL
 - `src/content/tfp/resident-model.mdx` was deleted; there is **no** archive
   offer. Existing commitments from that programme are untouched.
+- **2026-12-24:** the `/tfp/resident-model` redirect was removed from
+  `astro.config.mjs` together with `/live` and `/privat/preise` (no longer
+  needed). The paragraphs below document the former mechanism.
 - Its incoming URL is preserved with the existing Astro `redirects` map in
   `apps/reisinger.pictures/astro.config.mjs`:
   `"/tfp/resident-model": "/tfp/"`. `trailingSlash` is not configured

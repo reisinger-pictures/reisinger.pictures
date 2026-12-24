@@ -19,15 +19,14 @@ No new content is inserted above the blog beyond this commissioned entry.
 - The **complete, unmodified** Nicole Pecnik quote and name remain. It is a quiet
   pause after the private photographs and **before** prices. No claim that this
   is a paying customer, and no additional ornamental quotation panel.
-- Standard is the primary example; Flex is a subordinate, compact explanation.
-  No two large tariff containers and no unused grid column at intermediate
-  widths. Review 1024, 1190 and 1280 px as well as wide desktop and mobile.
-  The pricing section has two deliberate actions: `Standard berechnen`
-  (`btn-primary`) and `Flex berechnen` (`btn-outline`), without extra contact
-  actions. Do not add a redundant inline conditions link to the same Flex URL.
-  Standard's short configuration line is separate from `Beispielpreis, kein
-  Mindestpreis`; Flex's included images, private/noncommercial scope, publication
-  condition and existing Akt/Boudoir exception are distinct readable statements.
+- **Standard is the only displayed price** (owner decision 2026-12-24; see
+  `apps/reisinger.pictures/AGENTS.md`). No Flex card, Flex amount, Flex link or
+  second tariff column on the homepage. The pricing section has one deliberate
+  action: `Standard berechnen` (`btn-primary`). Standard's short configuration
+  line is separate from `Beispielpreis, kein Mindestpreis`; the note on
+  publication without express permission sits below the section. Review 1024,
+  1190 and 1280 px as well as wide desktop and mobile; no unused grid column at
+  intermediate widths.
 - Personal Branding and Eventfotografie remain small secondary text links,
   without further promotion while the owner considers their future prominence.
   **TFP no longer appears in the homepage footer** (issue #69, 2026-11-28): the

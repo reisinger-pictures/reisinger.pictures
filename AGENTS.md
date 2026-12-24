@@ -21,10 +21,10 @@ Articles (`apps/reisinger.pictures/src/content/portfolio/**/index.mdx` + YAML si
 ## 6. Deployment & Hosting Strategy
 * SSG Astro on **Cloudflare Pages (Direct Upload, Free plan)**: the website (`reisinger-pictures`) and 16 hash-prefix image-group Pages projects (`<x>.images.reisinger.pictures`, mapping `apps/reisinger.pictures/image-hosts.json`, `rules/03-image-cdn.md`). Deployment = `pnpm run deploy` from the root (`apps/reisinger.pictures/scripts/deploy-pages.sh`: full local build incl. image optimization, stage/verify image groups, deploy changed groups then the website; local state `.imagecache/pages-hosts.json`); preview = `pnpm run deploy:preview`; there is no VPS or legacy-host fallback. Wrangler auth is per machine via `pnpm exec wrangler login` (pnpm, not npm) — **never deploy unless the user explicitly asks**. No GitHub Actions for deployment; existing: `agent-gates.yml` (ratchet `agent-rules`, main push/PR) and `ratchet.yml` (`rules/15-ui-findings-gate.md` gates).
 
-## 7. Rules & Edge Cases
+## 7. Rules, Edge Cases & Local Testing
 * Consult `rules/` first for structures/mappings/naming; document new edge cases/conflicts/decisions there immediately. Skills live in `.agents/skills/` in this repo — apply structure, naming, caption or review workflow changes to the affected skill immediately.
+* **Run only focused tests locally** (single spec file, `vitest run <file>`, `playwright test <spec> -g "<test name>"`); never `pnpm test`, bare `vitest run` or bare `playwright test` unless explicitly asked. Broad local verification = `pnpm run build:reisinger.pictures` plus targeted tests for the changed behaviour; full suites run in CI or on explicit request.
 
 ## Gates
-Regeln dieser Ebene. Was nur ein Verzeichnis betrifft, gehört in die `AGENTS.md` **dieses** Verzeichnisses — sie wird geladen, wenn eine Datei daraus gelesen wird.
-Ein Plan in `docs/plans/` beginnt mit `**Status:** Plan | In Arbeit | Done | Empfehlung, nicht implementiert`.
+Regeln dieser Ebene. Was nur ein Verzeichnis betrifft, gehört in die `AGENTS.md` **dieses** Verzeichnisses — sie wird geladen, wenn eine Datei daraus gelesen wird. Ein Plan in `docs/plans/` beginnt mit `**Status:** Plan | In Arbeit | Done | Empfehlung, nicht implementiert`.
 Die kanonischen Agent-Regeln laufen über `ratchet` (Preset `agent-rules`, `.github/workflows/agent-gates.yml`): `ratchet check` vor jedem Commit und in der CI.

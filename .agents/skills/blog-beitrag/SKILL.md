@@ -28,24 +28,23 @@ skill when they are more specific.
 
 The global OpenCode configuration defines these relevant subagents:
 
-- **`vision-creative`:** Visual interpretation, subject/action description, internal grouping, creative image categorization, and second-opinion reads of ambiguous or fine-grained visual detail. The configured limit is 10 images per call. It cannot edit files or run shell commands. Use it for what is visible, not for unverified facts. It must return evidence and uncertainty, not polished copy.
+The main agent reads every image directly, including technical details such as
+colors, equipment, insignia, uniforms, and visual group membership. Do not
+delegate image viewing or visual interpretation to a subagent. If an ambiguity
+cannot be resolved by direct inspection and reliable context, ask the user or
+keep the description neutral.
 
-The main agent is itself vision-capable (every configured model must have image
-input), so it reads images directly. Do not delegate routine reading — technical
-detail such as colors, equipment, insignia, uniforms, or visual group membership is
-the main agent's own work; escalate to `vision-creative` only when a classification
-is ambiguous, affects the article or metadata, and you cannot settle it yourself.
-
-- **`author`:** Drafts or restructures the article from verified facts, approved image mappings, and the requested tone. It must not invent facts or silently resolve ambiguous image interpretations.
+The main agent also drafts and restructures the article itself from verified
+facts, approved image mappings, and the requested tone. Do not delegate article
+writing to a subagent or silently resolve ambiguous image interpretations.
 
 The main agent remains responsible for file discovery, repository inspection,
 EXIF extraction, context matching, fact checking, descriptions, filenames,
 renames, YAML/MDX changes, and verification. Do not refer to an undefined
 generic `vision` agent or delegate file operations to a vision subagent.
 
-Run independent vision batches in parallel only when the results do not affect
-one another and the runtime permits it. Use sequential calls when an earlier
-result changes chronology, matching, or context for a later batch.
+Process image batches in sequence when earlier results affect chronology,
+matching, or context for later batches.
 
 ## Inputs and Discovery
 
@@ -61,14 +60,11 @@ parent directories for context files. Do not assume a filename or silently use
 unrelated notes. If no context is found, continue with visible facts and mark
 missing information instead of guessing.
 
-When context is available, include the complete relevant context in every
-vision prompt. Do not reduce it to team names or a short event label when it
-also contains lineups, numbers, colors, timing, locations, or other facts that
-can affect identification.
+When context is available, consult all relevant details, including lineups,
+numbers, colors, timing, and locations, during direct image inspection.
 
 Use the formats supported by the repository's image pipeline. Do not impose an
-arbitrary total-image limit. Split the work into batches of at most 10 images
-for each vision-agent call.
+arbitrary total-image limit. Inspect images in batches of at most 10.
 
 ## Event Classification
 
@@ -92,8 +88,8 @@ precise event times.
 ## Workflow
 
 **HARTE REGEL – `review.json` sofort fortschreiben (nicht am Ende):**
-Nach **jeder** analysierten Bild-Charge (Blick des Hauptagenten oder Batch vom
-`vision-creative`-Subagenten) **unverzüglich** `review.json` fortschreiben:
+Nach **jeder** vom Hauptagenten selbst angesehenen Bild-Charge **unverzüglich**
+`review.json` fortschreiben:
 deutsche Beschreibung + Dateiname-Vorschlag pro Bild, Einträge in chronologischer
 Reihenfolge einfügen (Vertrag in Abschnitt 8). Eine Charge umfasst **höchstens 10
 Bilder**; nach spätestens 10 Bildern müssen die Beschreibungen und Dateinamen
@@ -101,7 +97,7 @@ dieser 10 Bilder geschrieben sein, bevor die nächste Charge beginnt. Es ist
 **nicht** erlaubt, die Bildanalyse aller Chargen erst im Kopf/Notizen zu sammeln
 und `review.json` am Ende zu schreiben — auch nicht bei 5, 15 oder 30 Bildern.
 Danach jede weitere Charge sofort ergänzen. Erst wenn alle Chargen in
-`review.json` stehen, folgen Strukturvorschlag, `author`-Entwurf und das
+`review.json` stehen, folgen Strukturvorschlag, eigener Entwurf und das
 Schreiben veröffentlichter Dateien.
 Der Grund: Der Viewer pollt `review.json` live (alle 2 s), damit der Mensch die
 bereits freigegebenen Bilder prüfen kann, während die restlichen Chargen noch
@@ -189,10 +185,9 @@ Process every comment in this order:
 3. The main model is vision-capable, so it reads and inspects the affected image
    itself before changing the interpretation. Do not delegate that single image to a
    vision subagent.
-4. If the correction changes the action, identity, or scene interpretation and your
-   own read does not settle it, re-read a larger coherent batch with
-   `vision-creative` (for example the complete series or neighbouring scene), never
-   an isolated single-image correction call.
+4. If the correction changes the action, identity, or scene interpretation and
+   remains unclear, inspect the complete series or neighbouring scene yourself;
+   ask the user if the ambiguity persists.
 5. Rewrite the affected description and filename from scratch as standalone,
    factual German copy.
 6. Remove conversational wording, internal references, instructions, and
@@ -203,7 +198,7 @@ caption. A comment such as a scene correction may change the final wording, but
 the final wording must be newly composed from the validated meaning. Preserve
 only the underlying fact that is supported by the image or context.
 
-### 3. Analyse Images with `vision-creative`
+### 3. Analyse Images Directly
 
 Split the inventory into chronological or thematically coherent batches of no
 more than 10 images. The batch plan must ensure:
@@ -214,7 +209,7 @@ more than 10 images. The batch plan must ensure:
 - neighbouring images when they are needed to understand the sequence or
   distinguish the moment from a similar adjacent moment.
 
-Send each batch with:
+For each batch consult:
 
 - absolute image paths;
 - event type and relevant context;
@@ -222,10 +217,9 @@ Send each batch with:
 - roster or participant mapping, if supplied, including shirt numbers and kit
   colours. Collect it before the analysis whenever the event provides lineups:
   without that mapping every person-level identification is guesswork;
-- the output contract below;
 - timed-event context only when it is applicable.
 
-Ask for one result per image containing:
+Record one internal result per image containing:
 
 - current filename;
 - one internal category;
@@ -251,7 +245,7 @@ Every image gets exactly one category. The category is editorial metadata, not a
 claim about importance or quality.
 
 **Incremental `review.json` updates (mandatory hard rule).** Convert each
-returned vision batch **before you continue with any further reading or
+directly inspected batch **before you continue with any further reading or
 analysis**: derive the German description and the filename proposal for every
 image in that batch, and write the entries into the root `review.json`
 immediately (chronological order, contract in Section 8). Never wait until all
@@ -265,10 +259,8 @@ reviewing the approved images while the remaining batches are still in flight.
 ### 4. Add Technical Classification When Needed
 
 Classify technical detail yourself — colors, equipment, insignia, uniforms, and
-visual group membership are ordinary image reading, not a delegation. Escalate to
-`vision-creative` only when the classification is ambiguous or contested, it affects
-the article or metadata, and a second read is what will settle it. Batch no more
-than 10 images per call.
+visual group membership are ordinary image reading. If ambiguity persists after
+your own inspection, ask the user or use a neutral description.
 
 The output must state the observation, the resulting classification, the
 confidence, and any limitation. Do not use a technical classification to
@@ -292,10 +284,8 @@ only to reach the maximum batch size.
 
 When a contradiction can be resolved by a more focused inspection, the
 vision-capable main model performs that inspection itself. If that inspection
-stays inconclusive, re-run a larger coherent batch through `vision-creative`
-with the correction as context. Avoid isolated single-image subagent calls for
-corrections because they lose series context and create inconsistent naming.
-Do not silently choose between credible interpretations.
+stays inconclusive, inspect the larger coherent series yourself and ask the user
+when necessary. Do not silently choose between credible interpretations.
 
 **Retroactive correction:** when a later image, a near-duplicate, or a newly
 identified detail clarifies an earlier image (vehicle type, person, action,
@@ -381,11 +371,11 @@ Do not expose the internal category in the approval table. Use this format:
 Omit the event-reference column for untimed events. Keep ambiguous images out
 of the table until the user has selected an interpretation.
 
-### 7. Propose the Article Structure, Then Draft with `author`
+### 7. Propose the Article Structure, Then Draft the Article
 
 After image analysis and reconciliation, the main agent must derive a rough
-article structure from the material itself. Do not let `author` invent the
-structure from a flat image list. The main agent identifies:
+article structure from the material itself rather than a flat image list.
+The main agent identifies:
 
 - the dominant story or visual theme;
 - chronological or thematic image groups and their boundaries;
@@ -419,7 +409,7 @@ of scene, phase, perspective, or subject. Avoid galleries that exist only to
 divide a long list without improving navigation or storytelling.
 
 The main agent presents these options to the user and records the selected
-option before asking `author` for the final article draft. The user decides
+option before writing the final article draft. The user decides
 the number of articles and galleries. The agent's recommendation is advisory,
 not an automatic approval.
 
@@ -444,15 +434,12 @@ the same image in several articles unless there is a deliberate editorial
 reason. Avoid near-duplicate articles that differ only by headline or gallery
 selection; merge them or leave the weaker topic unpublished.
 
-Give `author` the verified facts, this article structure, image mapping,
-intended audience, tone, SEO requirements, and the repository's content
-constraints. If an event context file exists, pass its direct path as well as
-the fact summary; a summary must not replace the source document.
-
-Call `author` only after the user has selected the article and gallery
-structure and after the image mapping has passed the viewer review. The draft
-must use the reviewed filenames and descriptions, not an earlier provisional
-mapping.
+The main agent writes the article using the verified facts, selected structure,
+reviewed image mapping, intended audience, tone, SEO requirements, and repository
+content constraints. Consult the event context file directly when available; a
+summary must not replace the source document. Write only after the user has
+selected the article and gallery structure and the image mapping has passed the
+viewer review. Use the reviewed filenames and descriptions, not a provisional mapping.
 
 Require the article to:
 
@@ -466,11 +453,6 @@ Require the article to:
 - use the repository's Gallery/component conventions, never raw `<img>` tags;
 - avoid line-up, substitution, or technical lists unless the user explicitly requests them.
 
-If the material contains clearly separate image groups and the best gallery
-structure is uncertain, `author` may comment on the selected proposal after
-receiving it. This is a secondary editorial opinion; the main agent must keep
-the alternatives, trade-offs, and user decision explicit.
-
 Gallery rule for this project:
 
 - include each article's hero image in that article's gallery as well;
@@ -478,9 +460,14 @@ Gallery rule for this project:
 - multiple galleries: group them by meaningful scene or editorial section, with
   explanatory text before and after where appropriate.
 
-Also prepare two or three title/description options when the final SEO framing
-is not already approved. Prefer specific event, participant, location, and
-activity terms supported by the source over generic keyword stuffing.
+Before writing the article, present exactly three combinations of headline and
+opening paragraph to the user and obtain their selection using the interactive
+question tool. Include each full headline and opening paragraph in the question
+or its option descriptions, and mark the recommended option. The opening
+paragraph is the bold lead described above, not the SEO description. Prefer
+specific event, participant, location, and activity terms supported by the
+source over generic keyword stuffing. When the final SEO framing is not already
+approved, also prepare two or three SEO description options.
 
 ### 8. Visual Review via `review.json` and `review.html`
 
@@ -490,7 +477,7 @@ is the fixed viewer. Do not replace this workflow with a chat table or a chat
 questionnaire.
 
 1. Write one object per reviewable image to the root `review.json`. Fill the
-   file **incrementally and immediately**: after every returned vision batch,
+   file **incrementally and immediately**: after every directly inspected batch,
    insert its entries (chronologically) without waiting for the remaining
    batches. Correct entries right away when a later batch, a user comment, or
    the reconciliation pass changes an interpretation. Do this before the final
@@ -557,8 +544,8 @@ analysis and are not part of the image-caption table. The main agent must still
 verify factual consistency before writing the article. The selected article and
 gallery structure is the user's editorial decision, not an implicit result of
 the visual viewer. Once the viewer review and structure decision are complete,
-the main agent passes the final mapping and structure to `author` and then
-writes the approved deliverables.
+the main agent writes the approved deliverables itself using the final mapping
+and structure.
 
 No published image, YAML sidecar, `index.mdx`, rename, or reference update may
 be written before the viewer-based review has been completed. If the workflow

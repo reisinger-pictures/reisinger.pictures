@@ -11,17 +11,12 @@ interface Props {
 
 const { featuredTestimonials, categoryTestimonials, slug } = Astro.props;
 ---
-{featuredTestimonials &&
+{featuredTestimonials && featuredTestimonials.length > 0 &&
 <>
-  {featuredTestimonials.length >= 2 &&
-    <>
-      <ReviewCards slugs={featuredTestimonials} showDetailLink></ReviewCards>
-      {categoryTestimonials.length > 2 &&
-        <div class="flex justify-center mt-6">
-          <a class="btn btn-primary " href={`/shootings/${slug}/testimonials`}>Alle {categoryTestimonials.length} Bewertungen lesen</a>
-        </div>
-      }
-    </>}
-  {featuredTestimonials.length === 1 &&
-    <ReviewCards slugs={featuredTestimonials} showDetailLink></ReviewCards>}
+  <ReviewCards slugs={featuredTestimonials} showDetailLink></ReviewCards>
+  {categoryTestimonials.length > featuredTestimonials.length &&
+    <div class="flex justify-center mt-6">
+      <a class="btn btn-primary" href={`/shootings/${slug}/testimonials`}>Alle {categoryTestimonials.length} Bewertungen lesen</a>
+    </div>
+  }
 </>}

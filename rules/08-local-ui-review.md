@@ -20,12 +20,11 @@ page in full**. The manifest therefore keeps one representative per type
 detail page, a private and a sport shooting area, an area testimonials page,
 the TFP overview plus one idea, and the calculator's Standard, Flex and
 configured states) and covers all `simple` routes completely (preise, dsb,
-impressum, ueber-mich, personal-branding, eventfotografie, share, portal,
+impressum, ueber-mich, personal-branding, eventfotografie, portal,
 akt/ablauf, tfp) together with the 404 page. Direct URL loads deliberately
-review the public entry points and deep links. Redirects (`/live`,
-`/privat/preise`, the removed Resident Model URL) and the machine-readable feeds
-are not captured: a redirect only duplicates its target under a wrong name, and
-a feed has no reviewable UI. Static SSR content has no meaningful empty state:
+review the public entry points and deep links. The legacy redirects were removed
+on 2026-12-24; `/preise/friends` serves a 302 from `dist/_redirects` plus an
+Astro fallback redirect (no reviewable UI), as do the machine-readable feeds. Static SSR content has no meaningful empty state:
 do not duplicate filled pages under a fictional `empty` label.
 
 Every route runs in these six projects:

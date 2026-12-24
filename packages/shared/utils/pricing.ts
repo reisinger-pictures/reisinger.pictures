@@ -82,27 +82,6 @@ export function calculateStandardPrice(input: StandardPriceInput): PriceBreakdow
   };
 }
 
-// Legacy share-ticket valuations, kept only so the `/share/` ticket amounts
-// stay computed from the current base rates (formerly the derived
-// `maxReductionNext` / `maxPriceImage5` exports) instead of hard-coded copy.
-function studentSaving(input: StandardPriceInput): number {
-  const { packagePrice, finalPrice } = calculateStandardPrice({ ...input, isStudent: true });
-  return packagePrice - finalPrice;
-}
-
-/** Maximum student-discount saving over the two former n*xt examples. */
-export function nextSpecialMaxStudentSaving(): number {
-  return Math.max(
-    studentSaving({ hours: 1.5, images: 15, location: "indoor" }),
-    studentSaving({ hours: 1.5, images: 20, location: "outdoor" })
-  );
-}
-
-/** Former `image5Indoor` formula, kept only as the share-ticket valuation. */
-export function fiveExtraImagesTicketValue(): number {
-  return (config.hourlyRate / config.imagesPerHour.indoor) * 5 * 1.5;
-}
-
 export interface FlexPriceInput {
   extraImages: number;
   setup: "outdoor" | "outdoor_flash" | "indoor";

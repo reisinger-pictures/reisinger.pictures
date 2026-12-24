@@ -1,5 +1,8 @@
 # Cloudflare Pages redirects. This replaces the server-side Caddy rule that
 # used to answer /preise/friends with a 302 (rules/07-pricing-url-state.md).
+# DELIBERATELY DUPLICATED with the Astro redirect in astro.config.mjs: this
+# server-side 302 wins in production, the Astro entry is the dev/preview
+# fallback. Keep both targets in sync.
 # The target query is fixed; inbound query parameters are not merged.
 /preise/friends /preise/?tarif=flex&code=friend&friend=true 302
 /preise/friends/ /preise/?tarif=flex&code=friend&friend=true 302

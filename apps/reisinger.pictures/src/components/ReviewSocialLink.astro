@@ -26,6 +26,19 @@ try {
 }
 ---
 {iconClass && (
-  <a href={source} target="_blank" rel="noopener noreferrer" title={`Bewertung auf ${label} ansehen`} aria-label={`Bewertung auf ${label} ansehen`} class:list={["badge badge-soft badge-lg p-3 shadow-sm no-underline border border-base-300 bg-base-100/90 backdrop-blur text-primary", iconClass, className]}>
+  <a
+    href={source}
+    target="_blank"
+    rel="noopener noreferrer"
+    title={`Bewertung auf ${label} ansehen`}
+    aria-label={`Bewertung auf ${label} ansehen (öffnet in neuem Tab)`}
+    class:list={[
+      "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-inherit no-underline transition-colors hover:text-primary",
+      className
+    ]}
+  >
+    <span class:list={[iconClass, "text-lg text-primary"]} aria-hidden="true"></span>
+    <span>Auf {label} ansehen</span>
+    <span class="icon-[mdi--open-in-new] text-xs" aria-hidden="true"></span>
   </a>
 )}

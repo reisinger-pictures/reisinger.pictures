@@ -4,4 +4,6 @@ export type ReviewProps = {
   displayLargeImage?: boolean,
   largeImageStyles?: string,
   layout?: "default" | "quote",
+  /** Stretch cards to equal row heights (used on the sport category page). */
+  equalHeight?: boolean,
 }

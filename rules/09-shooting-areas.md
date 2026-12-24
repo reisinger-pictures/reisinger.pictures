@@ -88,6 +88,17 @@ tagged posts, so their blocks render no heading — as today when a list is empt
 SKV selects its tagged FC Blau-Weiß Linz posts by the `skv` tag instead of the
 broad `sport/fussball` prefix, which remains its archive-link target.
 
+Sport pages render their related posts with the shared `PortfolioCarousel.astro`
+(the same component as the homepage block): the table's limit is the number of
+cards rendered initially, while the route selects all matching posts for that
+area. The homepage passes all portfolio posts to the same carousel with an
+initial batch of 6. The remaining cards stay inert in a `<template>`, are
+preloaded in batches while scrolling horizontally and become visible without a
+button; the informative start/end cards frame the first/last post with the same
+neutral grey card surface as their neighbours (empty below `xl`, count/labels
+from `xl`). The “Alle Beiträge” archive link stays unchanged. Private offers keep the static grid and
+their 3-post limit.
+
 Corrected hub/team mappings (actual portfolio ids): `sport/american-football`
 → `sport/football`, `sport/basketball` → `sport/acsl`, `sport/volleyball` →
 `sport/volleyball` (no volleyball posts exist, so the block hides), and

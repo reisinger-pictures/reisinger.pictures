@@ -7,15 +7,12 @@ import Price from "../../solid/Price";
 interface Props {
   subjectPrefix?: ContactFormPrefill["subject_prefix"];
   text?: string;
-  /** Show the creative flex tariff note (Akt/Boudoir). */
-  flex?: boolean;
   class?: string;
 }
 
 const {
   subjectPrefix,
   text = "Shooting anfragen",
-  flex = false,
   class: className
 } = Astro.props;
 ---
@@ -26,8 +23,8 @@ const {
     Ein Rahmen, der zu deinem Projekt passt
   </h2>
   <p class="m-0 max-w-prose leading-relaxed text-base-content/85">
-    Richtwert: <Price hours={1} images={15} location="outdoor" /> für eine Stunde und 15 bearbeitete Bilder (Outdoor)
-    {flex && <>, kreative Privat-Sessions ab <Price tariff="flex" /></>}. Alle Preise sind Richtwerte –
+    Richtwert: <Price hours={1} images={15} location="outdoor" /> für eine Stunde und 15 bearbeitete Bilder (Outdoor).
+    Alle Preise sind Richtwerte –
     den genauen Preis berechnest du im <a href="/preise/" class="link link-primary">Konfigurator</a>.
     Linz, Wien oder outdoor – den Ort klären wir gemeinsam.
   </p>

@@ -52,13 +52,44 @@ const ROUTES: { name: string; path: string; title: string; samples: SampleSpec[]
   {
     name: "shootings-couples",
     path: "/shootings/couples/",
-    title: "Eure Liebesgeschichte in Bildern – Pärchen-Fotos in Linz und Oberösterreich",
+    title: "Eure Liebesgeschichte in Bildern – Pärchen-Fotos in Linz und Wien",
     samples: [
       { label: "Fließtext (main p)", selector: "main p", required: true, max: 2 },
       { label: "Überschrift h1", selector: "main h1", required: true },
       { label: "Link (Footer)", selector: "footer a.link", required: true, max: 2 },
       { label: "Primärbutton (btn-primary)", selector: ".btn-primary", required: true, max: 2 },
       { label: "Sekundärbutton (btn-outline)", selector: ".btn-outline", required: false, max: 2 }
+    ]
+  },
+  {
+    name: "shootings-sport-testimonials",
+    path: "/shootings/sport/testimonials/",
+    title: "Sport Kundenerfahrungen",
+    samples: [
+      { label: "Fließtext (main p)", selector: "main p", required: true, max: 2 },
+      { label: "Überschrift h1", selector: "main h1", required: true },
+      { label: "Bewertungskarte Name", selector: "[data-slug] .card-title", required: true, max: 2 },
+      { label: "Bewertungskarte Rolle (text-base-content/80)", selector: "[data-slug] p.text-sm", required: false, max: 2 },
+      { label: "Bewertungskarte Text", selector: "[data-slug] .card-body.pt-4 p, [data-slug] .card-body.pt-4 blockquote p", required: true, max: 2 },
+      { label: "Bewertungskarte Details-Link", selector: "[data-slug] a[href^=\"/testimonials/\"]", required: true, max: 2 },
+      { label: "Bewertungskarte Quelle-Link", selector: "[data-slug] a[href*=\"facebook.com\"]", required: true, max: 1 },
+      { label: "Primärbutton (btn-primary)", selector: ".btn-primary", required: true, max: 2 },
+      { label: "Link (Footer)", selector: "footer a.link", required: true, max: 2 }
+    ]
+  },
+  {
+    name: "shootings-beauty-testimonials",
+    path: "/shootings/beauty/testimonials/",
+    title: "Beauty Kundenerfahrungen",
+    samples: [
+      { label: "Fließtext (main p)", selector: "main p", required: true, max: 2 },
+      { label: "Überschrift h1", selector: "main h1", required: true },
+      { label: "Bewertungskarte Name", selector: "[data-slug] .card-title", required: true, max: 2 },
+      { label: "Bewertungskarte Rolle (text-base-content/80)", selector: "[data-slug] p.text-sm", required: false, max: 2 },
+      { label: "Bewertungskarte Text", selector: "[data-slug] .card-body.pt-4 p", required: true, max: 2 },
+      { label: "Bewertungskarte Details-Link", selector: "[data-slug] a[href^=\"/testimonials/\"]", required: true, max: 2 },
+      { label: "Primärbutton (btn-primary)", selector: ".btn-primary", required: true, max: 2 },
+      { label: "Link (Footer)", selector: "footer a.link", required: true, max: 2 }
     ]
   },
   {
@@ -106,7 +137,6 @@ const MATRIX: { label: string; classes: string; text: string }[] = [
   { label: "badge-secondary (PricingCard)", classes: "badge badge-secondary", text: "Badge" },
   { label: "badge-success (PricingTabs)", classes: "badge badge-success font-black text-[11px] uppercase px-2.5 py-2", text: "Badge" },
   { label: "badge-error (PricingTabs)", classes: "badge badge-error font-black text-[11px] uppercase px-2.5 py-2", text: "Badge" },
-  { label: "badge-soft (ReviewSocialLink)", classes: "badge badge-soft badge-lg bg-base-100/90 text-primary", text: "Badge" },
   { label: "alert primary toast (ContactForm)", classes: "alert bg-primary text-primary-content border-primary", text: "Hinweis" },
   { label: "body text vs bg-base-100", classes: "bg-base-100 text-base-content", text: "Fließtext" }
 ];

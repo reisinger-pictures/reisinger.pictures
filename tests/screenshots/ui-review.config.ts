@@ -218,13 +218,6 @@ export const uiReviewConfig: UiReviewConfig = {
       expectedTitle: "Eventfotografie – Bilder, die ankommen",
     },
     {
-      name: "share",
-      path: "/share/",
-      states: ["filled"],
-      note: "simple-Seite /share/ (Empfehlungs-/Guthaben-Seite) — statisch, kein sinnvoller Empty-State.",
-      expectedTitle: "Love it? Share it.",
-    },
-    {
       name: "portal",
       path: "/portal/",
       states: ["filled"],
@@ -251,6 +244,13 @@ export const uiReviewConfig: UiReviewConfig = {
       states: ["filled"],
       note: "Kundenstimmen-Unterseite einer Angebotsseite (/shootings/<area>/testimonials) — repräsentativ über dieselbe Vorlage wie /shootings/akt.",
       expectedTitle: "Akt & Boudoir Kundenerfahrungen",
+    },
+    {
+      name: "shootings-sport-testimonials",
+      path: "/shootings/sport/testimonials/",
+      states: ["filled"],
+      note: "Kundenstimmen-Unterseite der Sport-Übersicht — gleiche Vorlage wie die Angebots-Unterseiten, aber mit gleich hohen Karten und dem Quellen-Link in der Fußzeile.",
+      expectedTitle: "Sport Kundenerfahrungen",
     },
     {
       name: "not-found",

@@ -26,9 +26,12 @@ const large = tryGetImage(largeName);
 const { Content } = await render(entry);
 const categoryName = type !== undefined ? (testimonialTypes[type]?.title ?? type) : undefined;
 const categoryHref = type !== undefined ? `/shootings/${type}/testimonials` : undefined;
+const sourceLinkClass = showDetailLink
+  ? "border-l border-base-content/10 px-4 py-3 hover:bg-base-content/5 sm:px-6"
+  : "px-4 py-3 hover:bg-base-content/5 sm:px-6";
 ---
 
-<div data-slug={import.meta.env.DEV ? slug : undefined} class="relative">
+<div data-slug={import.meta.env.DEV ? slug : undefined} class="relative h-full">
   {/* One shared card for every review: the same surface, the same centred
       identity slot (avatar + name + role) and the same footer. Only the body
       differs — a customer portrait shows its photo and plain text, a company
@@ -40,7 +43,7 @@ const categoryHref = type !== undefined ? `/shootings/${type}/testimonials` : un
       }
       <div>
         <h4 class="card-title">{name}</h4>
-        {role && <p class="text-sm opacity-70 m-0!">{role}</p>}
+        {role && <p class="text-sm text-base-content/80 m-0!">{role}</p>}
       </div>
     </div>
 
@@ -50,18 +53,23 @@ const categoryHref = type !== undefined ? `/shootings/${type}/testimonials` : un
       </figure>
     }
 
-    <div class="card-body pt-4">
+    <div class="card-body pt-4 grow">
       {layout === "quote"
         ? <blockquote class="prose prose-lg italic m-0!"><Content /></blockquote>
         : <Content />}
     </div>
 
-    {showDetailLink &&
-      <div class="mt-auto flex items-center border-t border-base-content/10">
-        <a href={`/testimonials/${slug}`} aria-label={`Bewertung von ${name} lesen`} class:list={["flex items-center gap-2 px-4 sm:px-6 py-3 no-underline text-inherit hover:bg-base-content/5 hover:text-primary transition-colors", showCategory ? "w-1/4 shrink-0 min-w-fit" : "grow"]}>
-          <span class="icon-[mdi--information-outline] text-lg" aria-hidden="true" />
-          <span class="text-sm font-medium whitespace-nowrap">Details</span>
-        </a>
+    {(showDetailLink || source !== undefined) &&
+      <div class:list={["mt-auto flex items-center border-t border-base-content/10", showDetailLink && "flex-wrap"]}>
+        {showDetailLink &&
+          <a href={`/testimonials/${slug}`} aria-label={`Bewertung von ${name} lesen`} class:list={["flex items-center gap-2 px-4 sm:px-6 py-3 no-underline text-inherit hover:bg-base-content/5 hover:text-primary transition-colors", showCategory ? "w-1/4 shrink-0 min-w-fit" : "grow"]}>
+            <span class="icon-[mdi--information-outline] text-lg" aria-hidden="true" />
+            <span class="text-sm font-medium whitespace-nowrap">Details</span>
+          </a>
+        }
+        {source !== undefined &&
+          <ReviewSocialLink source={source} class={sourceLinkClass} />
+        }
         {showCategory && categoryName !== undefined && categoryHref !== undefined &&
           <a href={categoryHref} class="group flex grow items-center justify-end gap-1.5 px-6 py-3 border-l border-base-content/10 no-underline text-inherit hover:bg-base-content/5 hover:text-primary transition-colors">
             <span class="text-sm font-medium">{categoryName}</span>
@@ -71,5 +79,4 @@ const categoryHref = type !== undefined ? `/shootings/${type}/testimonials` : un
       </div>
     }
   </div>
-  {source !== undefined && <ReviewSocialLink source={source} class="absolute right-4 top-4 z-10" />}
 </div>

@@ -86,13 +86,10 @@ Failures name the file, line number and offending snippet.
 
 ### Allowlist
 
-Only one reviewed, per-file exception exists, limited to explicit amounts:
-
-| File | Reason | Amounts |
-| --- | --- | --- |
-| `src/content/simple/share.mdx` | Fixed gift-card denominations and bonus labels | 10/25/30/50/100 € |
-
-(The former `agb.mdx` exception ended with the AGB page's removal, see rule 13.)
+No active per-file exceptions exist. `src/content/simple/share.mdx` was deleted
+on 2026-12-24 (the allowlist entry remains only as a test fixture in
+`packages/tools/scripts/check-prices.mjs`); the former `agb.mdx` exception ended
+with that page's removal (see rule 13).
 
 Do not add directory globs or unrestricted files. A new exception needs a
 reason and must list the amounts it covers; anything else in these files still
@@ -106,3 +103,23 @@ node ../../packages/tools/scripts/check-prices.mjs
 
 Unit tests: `node --test packages/tools/tests/check-prices.test.mjs` from the
 repository root.
+
+### Postbuild output guard: `check-standard-prices.mjs`
+
+`postbuild` additionally runs `packages/tools/scripts/check-standard-prices.mjs`
+on the built `dist/**/*.html` (owner decision 2026-12-24). It loads the one
+shared `packages/shared/utils/pricing.ts` directly (Node `registerHooks` resolves
+its extensionless TS import) and verifies the portal snapshot contains all nine
+required fields. `prebuild` refreshes that snapshot from the live portal before
+every build; this guard closes the loop on the rendered output:
+
+- outside `/preise/` and `/preise/friends/`, every euro amount in visible text
+  must equal a `calculateStandardPrice` example amount (1 h / 15 images /
+  outdoor; 1 h / 1 image / outdoor) or `basePrice` (the `/tfp/` expense cap,
+  also portal-derived). A stale Flex starter price or any other literal fails;
+- the pages carrying the Standard examples (`/`, `/akt/ablauf/`,
+  `/personal-branding/`, all `/shootings/*`, `/eventfotografie/`) must actually
+  contain the currently derived amount, so a portal price change cannot ship
+  stale HTML.
+
+Unit tests: `node --test packages/tools/tests/check-standard-prices.test.mjs`.

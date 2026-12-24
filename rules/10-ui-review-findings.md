@@ -431,8 +431,9 @@ were looked at individually and rebuilt **only where a concrete layout defect wa
 legal wording, prices, testimonials, links/URLs, image selections and functionality are unchanged;
 the homepage and `/shootings/sport/**` are out of scope and were not touched.
 
-Routes in scope: `/agb/`, `/dsb/`, `/eventfotografie/`, `/impressum/`, `/personal-branding/`,
+Routes in scope (at the time of that round): `/agb/`, `/dsb/`, `/eventfotografie/`, `/impressum/`, `/personal-branding/`,
 `/portal/`, `/preise/`, `/share/`, `/testimonials/`, `/tfp/`, `/ueber-mich/`, `/akt/ablauf/`.
+**2026-12-24:** `/agb/` and `/share/` were removed; the `/share/` items below are historical.
 
 ### Changed (3 routes)
 
@@ -458,7 +459,7 @@ Routes in scope: `/agb/`, `/dsb/`, `/eventfotografie/`, `/impressum/`, `/persona
 
 ### Open items that stay open (not layout defects, or out of scope)
 
-* `/share/` English H1 — **owner decision** on copy (unchanged).
+* ~~`/share/` English H1~~ — obsolete: `/share/` was deleted 2026-12-24 at the owner's request.
 * `/impressum/` contact lines: the "Unternehmensdaten" block still joins the GISA line with
   "Zuständige Aufsichtsbehörde:" (missing hard break). The file is **git-ignored content** and was
   therefore not touched here — it needs a content-store fix, not a template fix.
@@ -614,3 +615,27 @@ Read: `dark/mobile/pricing-default-sec0.png`, plus live dev measurements at 320/
 **No open findings from this round.** Verification: `astro check` 0 errors, `pnpm run build`
 287 pages, `check_links` "No missing links found!", `test:unit` 133/133, `test:tools` 24/24,
 `ratchet check` 8/8 gates, `test:ui` 192/192.
+
+---
+
+## Portfolio carousel + testimonial cards round — 2026-12-16
+
+Date: 2026-12-16 · Reviewer: vision pass over targeted Playwright captures plus the
+contrast matrix. Scope: `PortfolioCarousel.astro` on `/` and the sport related-posts
+blocks (`/shootings/sport/`, `/shootings/sport/eishockey/`, `/shootings/sport/lask/`),
+plus `ReviewCards`/`ReviewCard`/`ReviewSocialLink` on `/shootings/sport/testimonials/`
+and `/shootings/beauty/testimonials/`. Captured light/dark desktop, light mobile,
+plus intermediate/mobile via the existing screenshot harness.
+
+| Severity / Status | Stelle (Datei:Zeile) | Screenshot | Befund | Vorschlag |
+|---|---|---|---|---|
+| behoben 2026-12-16 | `src/components/ReviewCard.astro` (Rolle der Bewertungskarte) | `sport-testimonials-light-desktop` | Der Rollentext mit `opacity-70` erreichte auf `bg-base-200` im Light-Theme nur 4.0:1 (< 4.5:1). | `text-base-content/80` gesetzt; gemessen 8.92:1 light / 9.83:1 dark. Die neuen Kontrast-Routen `/shootings/sport/testimonials/` und `/shootings/beauty/testimonials/` prüfen Name, Rolle, Text, Details-/Quelle-Link und Footer in beiden Themes (`pnpm test:contrast` 14/14 grün). |
+| — | `src/components/PortfolioCarousel.astro` | `home-carousel-light-desktop`, `eishockey-carousel-dark-desktop`, `eishockey-carousel-light-mobile`, Screenshot-Harness 30/30 | Gemeinsame Komponente auf Startseite (alle 106 Beiträge, initial 6) und Sport-Unterseiten: Peek links/rechts, Scroll-Snap, erster Beitrag zentriert mit informativer Vorgängerkarte links (Kartenfläche wie die Nachbarkarte: `bg-base-300` + inneres `bg-base-100/90 backdrop-blur-sm` wie der Titelstreifen – keine grüne Tönung; unter `xl` bewusst leer, ab `xl` „Alle Einblicke“ + Anzahl + „Beiträge“) und Abschlusskarte rechts (ab `xl` „Alle Beiträge / geladen“), Prev/Next mit deaktivierten Endzuständen, Status-Zeile, Wheel-/Trackpad-Steuerung über den gesamten Karussellblock inkl. Statuszeile (eine Karte pro Geste), Maus-/Stift-Drag mit Snap, natives Touch-Scrolling, automatisches Nachladen der Restkarten aus dem inerten `<template>` beim Scrollen (ohne Button), gleiche `PortfolioCard`-Bilder und -Sizes, kein horizontaler Seitenoverflow; Kontrolle per Tastatur/ClientRouter-Navigation geprüft. | none |
+| behoben 2026-12-16 | `src/components/ContentCard.astro` (Portfolio-/Bereichskarten) | `home-carousel-light-desktop`, `home-carousel-dark-desktop` | Die Nachbarkarten im Karussell (und alle weiteren `ContentCard`-Karten) hatten keinen sichtbaren oberen/unteren Rahmen, während die Platzhalterkarten bereits `border-base-300` nutzten. | `border border-base-300` in beiden `ContentCard`-Varianten ergänzt; Light/Dark messen oben/unten `1px solid` in der jeweiligen `base-300`-Farbe. |
+| — | `src/components/areas/SportAreaPage.astro`, `src/components/FeaturedTestimonials.astro` | `shootings-sport-*` | Bildbereitstellung liegt als `card bg-base-200 border-base-300` mit Icon, Fließtext und zwei Outline-Buttons (Foto-Portal, Eventfotografie) statt loser Text-/Linkzeile vor. Auf der Sport-Übersicht erscheint unter der Featured-Bewertung der Primärbutton „Alle 2 Bewertungen lesen“ zu `/shootings/sport/testimonials/`, weil die Kategorie mehr Bewertungen enthält als die Vorschau (Bedingung `categoryTestimonials.length > featuredTestimonials.length`). | none |
+| — | `src/components/areas/AreaRelatedPosts.astro`, `src/components/areas/SportAreaPage.astro`, `src/pages/shootings/[...area]/index.astro` | `shootings-sport-*` | Sportseiten nutzen das Karussell mit der bisherigen Anfangsanzahl (6 auf der Sport-Übersicht, 3 auf Hub-/Teamseiten); alle passenden Beiträge werden serverseitig gerendert, Restkarten beim Scrollen automatisch nachgeladen, End-Platzhalter erst nach dem letzten Beitrag sichtbar. Private Angebotsseiten bleiben beim 3-Karten-Grid. | none |
+
+**No open findings from this round.** Verification: `astro check` 0 errors, `pnpm run build`
+293 pages, `check_links` "No missing links found!", `test:unit` 186/186, `test:ui:unit` 8/8,
+`test:tools` 24/24, `test:contrast` 14/14, Screenshot-Harness (5 Routen × 6 Projekte) 30/30,
+Lint clean.
