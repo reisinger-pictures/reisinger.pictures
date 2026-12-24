@@ -1,0 +1,52 @@
+---
+import EditorialImage from "./EditorialImage.astro";
+import ImageSlideshow from "./ImageSlideshow.astro";
+
+interface Props {
+  image?: string;
+  /** When several images are passed, a manual slideshow is rendered beside the text. */
+  images?: string[];
+  alt?: string;
+  /** Image column on the left or right on desktop; always first on mobile. */
+  side?: "left" | "right";
+  /** Rough share of the image column on desktop. */
+  ratio?: "half" | "wide";
+  class?: string;
+}
+
+const {
+  image,
+  images,
+  alt,
+  side = "left",
+  ratio = "wide",
+  class: className
+} = Astro.props;
+
+const slideImages = images && images.length > 0 ? images : [];
+const gridClass = ratio === "wide" ? "lg:grid-cols-[7fr_5fr]" : "lg:grid-cols-2";
+const textOrder = side === "right" ? "lg:order-1" : "lg:order-2";
+const mediaOrder = side === "right" ? "lg:order-2" : "lg:order-1";
+---
+
+<div class:list={["not-prose my-14 md:my-20 grid grid-cols-1 items-center gap-8 lg:gap-12", gridClass, className]}>
+  <div class:list={["min-w-0", mediaOrder]} data-gallery={slideImages.length > 1 ? undefined : "image-text"}>
+    {slideImages.length > 0 ? (
+      <ImageSlideshow
+        images={slideImages}
+        label="Bildstrecke zum Text"
+        frameClass="max-h-[70vh] [&_img]:max-h-[70vh]"
+        class="my-0"
+      />
+    ) : image ? (
+      <EditorialImage
+        name={image}
+        alt={alt}
+        sizes="(min-width: 1024px) 58vw, calc(100vw - 2rem)"
+      />
+    ) : null}
+  </div>
+  <div class:list={["min-w-0 text-base leading-relaxed text-base-content/85 [&_h2]:text-left! [&_h3]:text-left!", textOrder]}>
+    <slot />
+  </div>
+</div>

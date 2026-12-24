@@ -9,8 +9,8 @@ export const testimonialTypes: Record<string, TestimonialTypeMeta> = {
     description: "Echte Kundenbewertungen & Erfahrungen zu Beauty- und Portrait-Fotoshootings in Linz bei Florian Reisinger. Authentische Stimmen, Ratings und Einblicke."
   },
   akt: {
-    title: "Akt & Boudoir Kundenerfahrungen",
-    description: "Vertrauensvolle Kundenbewertungen & Erfahrungen zu Akt- und Boudoir-Fotoshootings in Linz bei Florian Reisinger. Diskretion, Wohlfühlatmosphäre und Ergebnisse, die begeistern."
+    title: "Boudoir, Fine Art & Akt Kundenerfahrungen",
+    description: "Vertrauensvolle Kundenbewertungen & Erfahrungen zu Boudoir-, Fine-Art- und Akt-Fotoshootings in Linz bei Florian Reisinger. Diskretion, Wohlfühlatmosphäre und Ergebnisse, die begeistern."
   },
   couples: {
     title: "Pärchen Kundenerfahrungen",
@@ -18,6 +18,6 @@ export const testimonialTypes: Record<string, TestimonialTypeMeta> = {
   },
   sport: {
     title: "Sport Kundenerfahrungen",
-    description: "Kundenbewertungen & Erfahrungen zur Sportfotografie von Florian Reisinger. Vereine, Agenturen und Sportler loben Bundesliga-Erfahrung, schnelle Lieferung und PR-wirksame Bilder."
+    description: "Kundenbewertungen & Erfahrungen zur Sportfotografie von Florian Reisinger. Vereine, Agenturen und Sportler loben Bundesliga-Erfahrung, verlässliche Bildbereitstellung und PR-wirksame Bilder."
   }
 };

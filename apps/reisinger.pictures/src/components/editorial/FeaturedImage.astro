@@ -1,0 +1,31 @@
+---
+import EditorialImage from "./EditorialImage.astro";
+
+interface Props {
+  image: string;
+  alt?: string;
+  caption?: string;
+  /** `full` uses the whole content grid; `measure` keeps a reading-width column. */
+  width?: "full" | "measure" | "wide";
+  /** Tailwind aspect classes, e.g. "aspect-[3/2]". */
+  frameClass?: string;
+  class?: string;
+}
+
+const { image, alt, caption, width = "full", frameClass, class: className } = Astro.props;
+
+const widthClass = width === "measure"
+  ? "max-w-3xl mx-auto"
+  : width === "wide"
+    ? "max-w-5xl mx-auto"
+    : "w-full";
+const sizes = width === "measure"
+  ? "(min-width: 768px) 48rem, calc(100vw - 2rem)"
+  : width === "wide"
+    ? "(min-width: 1024px) 64rem, calc(100vw - 2rem)"
+    : undefined;
+---
+
+<div class:list={["not-prose my-12 md:my-16", widthClass, className]} data-gallery="featured">
+  <EditorialImage name={image} alt={alt} caption={caption} sizes={sizes} frameClass={frameClass} />
+</div>

@@ -95,15 +95,33 @@ const faqs = defineCollection({
   })
 });
 
+// Cards for the Aufnahmebereiche overview page
+// (`/shootings/akt/aufnahmebereiche/`). Ordering and the optional image are
+// content decisions, not layout decisions.
+const nudityLevels = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/nudityLevels" }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string().optional(),
+    order: z.number(),
+    image: z.string().optional()
+  })
+});
+
 const simple = defineCollection({
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: "./src/content/simple" }),
   schema: z.object({
     title: z.string(),
+    /** Stable id in `privateAreas` or `sportAreas` (fachliche Zuordnung, no duplicate data). */
+    area: z.string().optional(),
+    seoTitle: z.string().optional(),
     description: z.string().optional(),
     keywords: z.array(z.string()).optional(),
     showContact: z.boolean().optional(),
     index: z.boolean().optional(),
     heroImage: z.string().optional(),
+    /** Editorial pages own their H1, hero and full component sequence in MDX. */
+    editorial: z.boolean().optional(),
     date: z.coerce.date().optional(),
     updated: z.coerce.date().optional()
   })
@@ -144,6 +162,7 @@ const tfp = defineCollection({
 });
 
 export const collections = {
+  nudityLevels,
   categories,
   dsb,
   faqs,

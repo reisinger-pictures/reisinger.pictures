@@ -1,0 +1,64 @@
+---
+import { getAllAreas, getChildAreas } from "../../data/areas";
+import ContentCard from "../ContentCard.astro";
+
+interface Props {
+  /** Parent area id, e.g. "sport" or "sport/eishockey". */
+  area: string;
+  heading?: string;
+  eyebrow?: string;
+  mode?: "tiles" | "links";
+  class?: string;
+}
+
+const {
+  area: areaId,
+  heading = "Weitere Bereiche",
+  eyebrow,
+  mode = "tiles",
+  class: className
+} = Astro.props;
+
+const areas = await getAllAreas();
+const children = getChildAreas(areas, areaId);
+---
+
+{children.length > 0 && (
+  <section class:list={["not-prose mt-16", className]} aria-labelledby={`related-${areaId.replaceAll("/", "-")}`}>
+    {eyebrow && (
+      <p class="m-0 mb-2 text-xs font-medium uppercase tracking-[0.18em] text-base-content/65">{eyebrow}</p>
+    )}
+    <h2 id={`related-${areaId.replaceAll("/", "-")}`} class="m-0 mb-8 text-left! text-2xl font-semibold md:text-3xl">
+      {heading}
+    </h2>
+    {mode === "tiles" ? (
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {children.map(child => (
+          child.data.heroImage && (
+            <ContentCard
+              href={`/shootings/${child.id}/`}
+              imageName={child.data.heroImage}
+              title={child.data.name}
+              imageDescriptionAlt
+              titleClass="text-base sm:text-sm xl:text-lg"
+              overlay
+            />
+          )
+        ))}
+      </div>
+    ) : (
+      <ul class="not-prose m-0 grid list-none grid-cols-1 gap-x-8 gap-y-1 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        {children.map(child => (
+          <li class="m-0">
+            <a
+              href={`/shootings/${child.id}/`}
+              class="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              {child.data.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}

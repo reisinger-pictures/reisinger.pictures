@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+
+import NudityLevelCard from "./NudityLevelCard.astro";
+
+// Single source of truth for the Aufnahmebereiche accordion: the `nudityLevels`
+// collection. Used by the Akt offer page; the standalone draft page is kept
+// unpublished under `src/pages/shootings/akt/_aufnahmebereiche.astro`.
+
+const entries = (await getCollection("nudityLevels")).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)
+);
+---
+
+<div class="not-prose space-y-3">
+  {entries.map((entry, index) => <NudityLevelCard entry={entry} index={index} />)}
+</div>

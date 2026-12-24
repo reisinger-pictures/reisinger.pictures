@@ -6,27 +6,26 @@ import BaseHead from "../components/BaseHead.astro";
 import HomeIntro from "../components/home/HomeIntro.astro";
 import MinimalPage from "../components/pages/MinimalPage.astro";
 import PortfolioGrid from "../components/Portfolio.astro";
+import PortfolioCarousel from "../components/PortfolioCarousel.astro";
 import type { SchemaCreationFunction } from "../components/SchemaOrg";
 import SchemaOrg from "../components/SchemaOrg.astro";
 import { createWebPageSchema } from "../components/SchemaOrg.factory";
 import SocialImage from "../components/SocialImage.astro";
+import { sortByRecency } from "../feeds/feed-model";
 
 export async function getStaticPaths({ paginate }: { paginate: PaginateFunction }) {
-  const allPosts = (await getCollection("portfolio")).sort((a, b) => {
-    const aTime = Math.max(a.data.date.valueOf(), a.data.updated?.valueOf() ?? 0);
-    const bTime = Math.max(b.data.date.valueOf(), b.data.updated?.valueOf() ?? 0);
-    return bTime - aTime;
-  });
+  const allPosts = sortByRecency(await getCollection("portfolio"));
 
   return paginate(allPosts, { pageSize: 12 });
 }
 
 const { page } = Astro.props;
+const homePosts = page.currentPage === 1 ? sortByRecency(await getCollection("portfolio")) : [];
 
 let indexTitle = "Fotograf Linz & Wien – Portrait, Business & Sport | Florian Reisinger";
 
 const pageDescription =
-  "Fotograf Florian Reisinger aus Linz – authentische Portrait-, Beauty-, Akt-, Boudoir- und Pärchen-Shootings. Sportfotografie für Vereine, Ligen und Sponsoren in Linz und Wien.";
+  "Fotograf Florian Reisinger aus Linz – authentische Portrait-, Beauty-, Boudoir-, Fine-Art-, Akt- und Pärchen-Shootings. Sportfotografie für Vereine, Ligen und Sponsoren in Linz und Wien.";
 
 const createData: SchemaCreationFunction = (o, p, _df, url) => createWebPageSchema({
   name: indexTitle,
@@ -74,6 +73,19 @@ const websiteSchema = page.currentPage === 1
     class="scroll-mt-24 [&:not(:nth-child(3))]:mt-16 [&:not(:nth-child(3))]:pt-10 [&:not(:nth-child(3))]:border-t [&:not(:nth-child(3))]:border-base-200"
   >
     <h2 class="text-3xl font-black mb-8 text-center">Neueste Einblicke aus dem Portfolio</h2>
-    <PortfolioGrid page={page as Page<CollectionEntry<"portfolio">>} />
+    {page.currentPage === 1 ? (
+      <>
+        <PortfolioCarousel
+          posts={homePosts}
+          initialCount={6}
+          ariaLabel="Neueste Einblicke aus dem Portfolio"
+        />
+        <div class="mt-8 text-center">
+          <a class="btn btn-outline" href="/portfolio/">Alle Projekte ansehen</a>
+        </div>
+      </>
+    ) : (
+      <PortfolioGrid page={page as Page<CollectionEntry<"portfolio">>} />
+    )}
   </div>
 </MinimalPage>

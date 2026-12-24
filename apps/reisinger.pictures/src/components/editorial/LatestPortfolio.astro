@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+
+import { getArea, getAreaRelatedPostsConfig, isSportArea } from "../../data/areas";
+import { getPortfolioPrefix, selectRelatedPosts } from "../../data/shooting-areas";
+import AreaRelatedPosts from "../areas/AreaRelatedPosts.astro";
+
+interface Props {
+  area: string;
+  heading?: string;
+  /** Number of cards rendered immediately in carousel mode. */
+  limit?: number;
+  carousel?: boolean;
+  showDate?: boolean;
+  class?: string;
+}
+
+const {
+  area: areaId,
+  heading,
+  limit,
+  carousel,
+  showDate,
+  class: className
+} = Astro.props;
+
+const area = await getArea(areaId);
+if (!area) throw new Error(`LatestPortfolio: Area "${areaId}" nicht gefunden.`);
+
+const config = getAreaRelatedPostsConfig(area);
+const posts = await getCollection("portfolio");
+const prefix = getPortfolioPrefix(area.id);
+const related = selectRelatedPosts(posts, config.prefix, Number.POSITIVE_INFINITY, config.tag);
+const isSport = isSportArea(area);
+---
+
+<AreaRelatedPosts
+  posts={related}
+  portfolioPrefix={prefix}
+  heading={heading ?? config.heading}
+  showDate={showDate ?? config.showDate}
+  carousel={carousel ?? isSport}
+  initialCount={limit ?? config.limit}
+  class={className}
+/>

@@ -133,7 +133,8 @@ export default function PricingTabs() {
                 Beim Flex-Tarif ist die <strong class="text-base-content">Freigabe ausgewählter Bilder zur
                 Veröffentlichung</strong> Bestandteil des Angebots; was gezeigt werden darf, stimmen wir vor
                 der Buchung ab – ein Klick im Konfigurator allein ist dafür noch keine Zusage. Einzige
-                Ausnahme ist das unten beschriebene Akt-&amp;-Boudoir-Modell ohne Online-Veröffentlichung.
+                Ausnahme ist das unten beschriebene Modell für Boudoir, Fine Art &amp; Akt ohne
+                Online-Veröffentlichung.
               </p>
             </div>
 
@@ -149,7 +150,7 @@ export default function PricingTabs() {
                 <summary class="flex items-center justify-between px-4 py-3 bg-base-200/50 cursor-pointer text-sm font-black text-base-content hover:bg-base-200 transition-colors">
                   <span class="flex items-center gap-2">
                     <span>&#x1F512;</span>
-                    Diskretion bei Akt & Boudoir
+                    Diskretion bei Boudoir, Fine Art & Akt
                   </span>
                   <span class="text-base-content/40 group-open:rotate-180 transition-transform text-xs">&#x25BC;</span>
                 </summary>

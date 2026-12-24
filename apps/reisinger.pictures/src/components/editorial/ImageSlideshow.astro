@@ -1,0 +1,131 @@
+---
+import { getManifestImage } from "../../images/image-manifest";
+import { getImage } from "../../images/slug-map";
+import CarouselControls from "../CarouselControls.astro";
+import SnapCarouselScript from "../SnapCarouselScript.astro";
+import EditorialImage from "./EditorialImage.astro";
+
+interface Props {
+  images: string[];
+  alt?: string[];
+  label?: string;
+  /** Manual navigation is the default; set a number (ms) or true for opt-in autoplay. */
+  autoplay?: boolean | number;
+  interval?: number;
+  /** Show clickable slide indicators (or a progress bar for long decks). */
+  progress?: boolean;
+  /** Only for the LCP hero slideshow; all other slideshows stay lazy. */
+  eager?: boolean;
+  /** Tailwind classes shared by every slide frame. */
+  frameClass?: string;
+  /** `contain` keeps approved image framing; `cover` fills a fixed frame. */
+  fit?: "contain" | "cover";
+  class?: string;
+}
+
+const {
+  images,
+  alt,
+  label = "Bildstrecken",
+  autoplay = false,
+  interval = 5500,
+  progress = true,
+  eager = false,
+  frameClass = "",
+  fit = "contain",
+  class: className
+} = Astro.props;
+
+const autoplayMs = autoplay === false ? 0 : autoplay === true ? interval : autoplay;
+const sizes = "(min-width: 1024px) 72rem, calc(100vw - 2rem)";
+
+// One common painted height for the whole deck: size the frame to the widest
+// aspect ratio and let `contain` height-limit every narrower/portrait image.
+// No face is cropped and one tall portrait cannot inflate the strip height.
+const ratios = await Promise.all(
+  images.map(async (name) => {
+    if (import.meta.env.PROD) {
+      const entry = getManifestImage(name);
+      return entry ? entry.width / entry.height : 1.5;
+    }
+    const loaded = await getImage(name);
+    return loaded.default.width / loaded.default.height;
+  })
+);
+const frameAspect = Math.min(1.8, Math.max(...ratios, 1));
+const slideFrameClass = `max-h-[75vh] [&_img]:h-full [&_img]:w-auto [&_img]:max-w-full ${frameClass}`.trim();
+---
+
+{images.length > 0 && (
+  <div
+    class:list={["not-prose my-12 md:my-16 mx-auto w-full max-w-6xl", className]}
+    data-snap-carousel
+    data-total={images.length}
+    data-initial={0}
+    data-autoplay={autoplayMs || undefined}
+    data-gallery="slideshow"
+    data-wheel="true"
+    data-drag="true"
+  >
+    <CarouselControls total={images.length} itemLabel="Bild" showDots={progress} class="mb-4" />
+
+    <div
+      class="carousel carousel-center carousel-horizontal w-full min-w-0 cursor-grab items-stretch snap-x snap-mandatory scroll-smooth overscroll-x-contain overflow-x-auto active:cursor-grabbing motion-reduce:scroll-auto"
+      role="region"
+      aria-label={label}
+      aria-roledescription="Bilderstrecke"
+      tabindex="0"
+      data-track
+    >
+      <div class="w-[calc((100%_-_92%)_/_2)] shrink-0" aria-hidden="true"></div>
+
+      <div
+        class="card carousel-item w-[92%] shrink-0 snap-align-none overflow-hidden rounded-none border border-base-300 bg-base-300 shadow-md"
+        aria-hidden="true"
+        data-placeholder="start"
+      >
+        <div class="flex h-full w-full flex-col items-center justify-center gap-2 bg-base-100/90 p-6 text-center backdrop-blur-sm">
+          <span class="icon-[mdi--image-multiple-outline] text-3xl text-base-content/40" aria-hidden="true"></span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-base-content/60">Bilder</span>
+          <span class="text-sm font-medium text-base-content/70">{images.length}</span>
+        </div>
+      </div>
+
+      {images.map((name, index) => (
+        <div
+          class="carousel-item w-[92%] shrink-0 snap-center snap-always cursor-grab px-0.5 active:cursor-grabbing"
+          role="group"
+          aria-roledescription="Bild"
+          aria-label={`${index + 1} von ${images.length}`}
+          data-slide
+        >
+          <EditorialImage
+            name={name}
+            alt={alt?.[index]}
+            eager={eager && index === 0}
+            fit={fit}
+            sizes={sizes}
+            aspect={String(frameAspect)}
+            frameClass={slideFrameClass}
+          />
+        </div>
+      ))}
+
+      <div
+        class="card carousel-item w-[92%] shrink-0 snap-align-none overflow-hidden rounded-none border border-base-300 bg-base-300 shadow-md"
+        aria-hidden="true"
+        data-placeholder="end"
+      >
+        <div class="flex h-full w-full flex-col items-center justify-center gap-2 bg-base-100/90 p-6 text-center backdrop-blur-sm">
+          <span class="icon-[mdi--check-circle-outline] text-3xl text-base-content/40" aria-hidden="true"></span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-base-content/60">Alle Bilder</span>
+          <span class="text-sm font-medium text-base-content/70">{images.length}</span>
+        </div>
+      </div>
+
+      <div class="w-[calc((100%_-_92%)_/_2)] shrink-0" aria-hidden="true"></div>
+    </div>
+  </div>
+)}
+
+<SnapCarouselScript />

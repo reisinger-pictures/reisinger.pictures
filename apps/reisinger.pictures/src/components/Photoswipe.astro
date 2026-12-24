@@ -55,7 +55,10 @@
     return lines.join("");
   }
 
+  let activeLightbox: PhotoSwipeLightbox | undefined;
+
   document.addEventListener("astro:page-load", () => {
+      activeLightbox?.destroy();
       const lightbox = new PhotoSwipeLightbox({
         gallery: "[data-gallery]:not([data-clickable])",
         children: "img:not([data-bg])",
@@ -113,6 +116,7 @@
       });
 
       lightbox.init();
+      activeLightbox = lightbox;
       });
 </script>
 

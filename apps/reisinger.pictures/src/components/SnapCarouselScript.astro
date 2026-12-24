@@ -1,0 +1,11 @@
+---
+// Script-only loader (same pattern as Photoswipe.astro): mount once per page
+// and every `[data-snap-carousel]` block — slideshows, portfolio cards, future
+// image tiles — is initialized by the single shared controller.
+---
+
+<script>
+  import { initSnapCarousels } from "../scripts/snap-carousel";
+
+  initSnapCarousels();
+</script>

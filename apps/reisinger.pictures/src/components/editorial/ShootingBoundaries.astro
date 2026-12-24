@@ -1,0 +1,26 @@
+---
+import BoundaryQuestions from "../areas/BoundaryQuestions.astro";
+import NudityLevelsAccordion from "../areas/NudityLevelsAccordion.astro";
+
+interface Props {
+  heading?: string;
+  intro?: string;
+  class?: string;
+}
+
+const {
+  heading = "Grenzen, Sichtbarkeit & Veröffentlichung",
+  intro = "Was darf während des Shootings für mich sichtbar sein? Was darf die Kamera aufnehmen? Welche Bilder dürfen veröffentlicht werden? Diese Fragen klären wir vorab – und du kannst jederzeit anhalten.",
+  class: className
+} = Astro.props;
+---
+
+<section class:list={["not-prose mt-16", className]} id="grenzen" aria-labelledby="grenzen-heading">
+  <p class="m-0 mb-2 text-xs font-medium uppercase tracking-[0.18em] text-base-content/65">Rahmen & Vertrauen</p>
+  <h2 id="grenzen-heading" class="m-0 mb-4 text-left! text-2xl font-semibold md:text-3xl">{heading}</h2>
+  <p class="m-0 mb-8 max-w-prose leading-relaxed text-base-content/85">{intro}</p>
+  <BoundaryQuestions />
+  <div class="mt-8">
+    <NudityLevelsAccordion />
+  </div>
+</section>

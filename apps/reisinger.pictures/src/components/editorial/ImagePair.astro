@@ -1,0 +1,45 @@
+---
+import EditorialImage from "./EditorialImage.astro";
+
+interface Props {
+  images: [string, string] | string[];
+  alt?: string[];
+  captions?: string[];
+  /** `balanced`: equal halves; `asymmetric`: larger first; `portrait-left`: larger second. */
+  layout?: "balanced" | "asymmetric" | "portrait-left";
+  class?: string;
+}
+
+const {
+  images,
+  alt,
+  captions,
+  layout = "balanced",
+  class: className
+} = Astro.props;
+
+const gridClass = layout === "asymmetric"
+  ? "md:grid-cols-[7fr_5fr]"
+  : layout === "portrait-left"
+    ? "md:grid-cols-[5fr_7fr]"
+    : "md:grid-cols-2";
+---
+
+{images.length > 0 && (
+  <div class:list={["not-prose my-12 md:my-16 grid grid-cols-1 items-stretch gap-4 md:gap-6", gridClass, className]} data-gallery="pair">
+    {images.slice(0, 2).map((name, index) => (
+      <EditorialImage
+        name={name}
+        alt={alt?.[index]}
+        caption={captions?.[index]}
+        class="flex h-full flex-col"
+        frameClass="h-full flex-1 [&_img]:h-full [&_img]:max-h-full"
+        sizes={layout === "balanced"
+          ? "(min-width: 768px) 50vw, calc(100vw - 2rem)"
+          : layout === "asymmetric"
+            ? index === 0 ? "(min-width: 768px) 58vw, calc(100vw - 2rem)" : "(min-width: 768px) 42vw, calc(100vw - 2rem)"
+            : index === 0 ? "(min-width: 768px) 42vw, calc(100vw - 2rem)" : "(min-width: 768px) 58vw, calc(100vw - 2rem)"}
+      />
+    ))}
+  </div>
+)}

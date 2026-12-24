@@ -1,0 +1,37 @@
+---
+import EditorialImage from "./EditorialImage.astro";
+
+interface Props {
+  images: string[];
+  alt?: string[];
+  captions?: string[];
+  columns?: 2 | 3;
+  /** First photograph spans the full grid width, the rest fill the columns. */
+  leadFull?: boolean;
+  class?: string;
+}
+
+const { images, alt, captions, columns = 2, leadFull = false, class: className } = Astro.props;
+const colClass = columns === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2";
+const sizes = columns === 3
+  ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+  : "(min-width: 640px) 50vw, calc(100vw - 2rem)";
+---
+
+{images.length > 0 && (
+  <div
+    class:list={["not-prose my-12 md:my-16 grid grid-cols-1 items-stretch gap-4 md:gap-6", colClass, className]}
+    data-gallery="grid"
+  >
+    {images.map((name, index) => (
+      <EditorialImage
+        name={name}
+        alt={alt?.[index]}
+        caption={captions?.[index]}
+        sizes={leadFull && index === 0 ? undefined : sizes}
+        class:list={["flex h-full flex-col", leadFull && index === 0 ? "sm:col-span-full" : undefined]}
+        frameClass={leadFull && index === 0 ? undefined : "h-full flex-1 [&_img]:h-full [&_img]:max-h-full"}
+      />
+    ))}
+  </div>
+)}

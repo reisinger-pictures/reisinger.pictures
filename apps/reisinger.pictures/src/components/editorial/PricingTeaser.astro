@@ -1,0 +1,38 @@
+---
+import ContactCTA from "@reisinger/shared/components/ContactCTA.astro";
+import type { ContactFormPrefill } from "@reisinger/shared/utils";
+
+import Price from "../../solid/Price";
+
+interface Props {
+  subjectPrefix?: ContactFormPrefill["subject_prefix"];
+  text?: string;
+  /** Show the creative flex tariff note (Akt/Boudoir). */
+  flex?: boolean;
+  class?: string;
+}
+
+const {
+  subjectPrefix,
+  text = "Shooting anfragen",
+  flex = false,
+  class: className
+} = Astro.props;
+---
+
+<section class:list={["not-prose mt-16 border-t border-base-200 pt-10", className]} aria-labelledby="pricing-teaser-heading">
+  <p class="m-0 mb-2 text-xs font-medium uppercase tracking-[0.18em] text-base-content/65">Preis & Termin</p>
+  <h2 id="pricing-teaser-heading" class="m-0 mb-4 text-left! text-2xl font-semibold md:text-3xl">
+    Ein Rahmen, der zu deinem Projekt passt
+  </h2>
+  <p class="m-0 max-w-prose leading-relaxed text-base-content/85">
+    Richtwert: <Price hours={1} images={15} location="outdoor" /> für eine Stunde und 15 bearbeitete Bilder (Outdoor)
+    {flex && <>, kreative Privat-Sessions ab <Price tariff="flex" /></>}. Alle Preise sind Richtwerte –
+    den genauen Preis berechnest du im <a href="/preise/" class="link link-primary">Konfigurator</a>.
+    Linz, Wien oder outdoor – den Ort klären wir gemeinsam.
+  </p>
+  <div class="mt-6 flex flex-wrap items-center gap-4">
+    <ContactCTA design="primary" text={text} subjectPrefix={subjectPrefix} />
+    <a href="/preise/" class="btn btn-ghost">Alle Tarife ansehen</a>
+  </div>
+</section>

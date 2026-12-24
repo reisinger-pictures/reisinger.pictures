@@ -7,12 +7,16 @@ import BaseHead from "../components/BaseHead.astro";
 import HeroBanner from "../components/HeroBanner.astro";
 import EditorialHero from "../components/pages/EditorialHero.astro";
 import MinimalPage from "../components/pages/MinimalPage.astro";
+import Photoswipe from "../components/Photoswipe.astro";
 import Published from "../components/Published.astro";
 import type { SchemaCreationFunction } from "../components/SchemaOrg";
 import SchemaOrg from "../components/SchemaOrg.astro";
-import { createWebPageSchema } from "../components/SchemaOrg.factory";
+import { createCollectionPageSchema, createWebPageSchema } from "../components/SchemaOrg.factory";
+import SnapCarouselScript from "../components/SnapCarouselScript.astro";
 import SocialImage from "../components/SocialImage.astro";
 import TableOfContents from "../components/TableOfContents.astro";
+import { getAllAreas, getArea, isSportArea } from "../data/areas";
+import { SPORT_ART_HUBS, sportCollectionIds } from "../data/sport-areas";
 import { loadImage } from "../images/image-service";
 
 export async function getStaticPaths() {
@@ -28,17 +32,33 @@ type Props = CollectionEntry<"simple">;
 
 const post = Astro.props;
 const { data } = post;
-const { title, description, heroImage, showContact, index = true, ...dates } = data;
+const {
+  title,
+  area: areaId,
+  seoTitle,
+  description,
+  heroImage,
+  showContact,
+  index = true,
+  editorial = false,
+  ...dates
+} = data;
 const { Content } = await render(post);
 
-const imageInfo = heroImage ? await loadImage(heroImage) : undefined;
+// A Simple page may reference an Area for fachliche Zuordnung without
+// duplicating its name, SEO description or image pool.
+const area = areaId ? await getArea(areaId) : undefined;
+const pageTitle = seoTitle ?? area?.data.seoTitle ?? title;
+const pageDescription = description ?? area?.data.description;
+const pageHeroImage = heroImage ?? area?.data.heroImage;
 
+const imageInfo = pageHeroImage ? await loadImage(pageHeroImage) : undefined;
 const src = imageInfo?.src;
 
 // Route-specific editorial hero instead of the shared band. Only
 // `/personal-branding/` opts in; `HeroBanner` and every other caller of it are
 // unchanged (rules/10-ui-review-findings.md, 2026-10-19 round).
-const editorialImage = post.id === "personal-branding" ? heroImage : undefined;
+const editorialImage = post.id === "personal-branding" ? pageHeroImage : undefined;
 
 // `/ueber-mich/` gets its own intro block (portrait + contact actions) instead
 // of the shared band, because the portrait and the direct contact channels
@@ -48,9 +68,38 @@ const aboutIntro = post.id === "ueber-mich";
 // A single long German compound must not split mid-word on narrow screens.
 const isDsb = post.id === "dsb";
 
+// Preserve the CollectionPage schema that the former sport Area template
+// emitted for `/shootings/sport/` and the five sport-art hubs.
+const collectionPageJson = await (async () => {
+  if (!area || !isSportArea(area)) return undefined;
+  const isHubOrOverview = area.id === "sport" ||
+    (SPORT_ART_HUBS as readonly string[]).includes(area.id);
+  if (!isHubOrOverview) return undefined;
+
+  const sportAreas = (await getAllAreas()).filter(isSportArea);
+  const entriesById = new Map(sportAreas.map(entry => [entry.id, entry]));
+  const collectionIds = sportCollectionIds(sportAreas, area.id);
+  if (collectionIds.length === 0) return undefined;
+
+  const schema = createCollectionPageSchema({
+    name: area.data.name,
+    description: area.data.description,
+    items: collectionIds.flatMap(id => {
+      const entry = entriesById.get(id);
+      if (!entry) return [];
+      return [{
+        url: new URL(`/shootings/${id}/`, Astro.url).toString(),
+        name: entry.data.name,
+        type: (SPORT_ART_HUBS as readonly string[]).includes(id) ? "CollectionPage" as const : "WebPage" as const
+      }];
+    })
+  });
+  return JSON.stringify(schema);
+})();
+
 const createData: SchemaCreationFunction = (o, p, df, url) => createWebPageSchema({
-  name: title,
-  description,
+  name: area?.data.name ?? title,
+  description: pageDescription,
   url,
   author: p,
   publisher: o,
@@ -61,23 +110,35 @@ const createData: SchemaCreationFunction = (o, p, df, url) => createWebPageSchem
 ---
 
 <MinimalPage showContact={showContact}>
-  <BaseHead title={title} description={description} noIndex={!index} slot="head">
-    <SocialImage name={heroImage} />
+  <BaseHead title={pageTitle} description={pageDescription} noIndex={!index} slot="head">
+    <SocialImage name={pageHeroImage} />
     <SchemaOrg createData={createData} />
+    {collectionPageJson && <script type="application/ld+json" is:inline set:html={collectionPageJson} />}
   </BaseHead>
-  {aboutIntro && <AboutIntro slot="hero" />}
-  {heroImage && !editorialImage && !aboutIntro && <HeroBanner slot="hero" name={heroImage} alt={title} />}
-  {editorialImage ? (
-    <EditorialHero title={title} description={description} imageName={editorialImage} alt={title}>
-      <Published {...dates} />
-      <Content components={{ TableOfContents }} />
-    </EditorialHero>
-  ) : (
-    <div class="content-measure">
-      <h1 class:list={[isDsb && "max-sm:text-[clamp(1.25rem,6.4vw,2.25rem)]"]}>{title}</h1>
-      <Published {...dates} />
+  <Photoswipe />
+  <SnapCarouselScript />
 
+  {editorial ? (
+    <div class="[&>h1]:mt-8 [&>h1]:mb-6 md:[&>h1]:mt-12 [&>h2]:mt-16 [&>h2]:mb-8 md:[&>h2]:mt-20 [&>h3]:mt-12 [&>h3]:mb-6 [&>h4]:mt-10 [&>h4]:mb-4 [&>h1]:text-left! [&>h2]:text-left! [&>h3]:text-left! [&>h4]:text-left! [&>h1]:font-semibold [&>h2]:font-semibold">
       <Content components={{ TableOfContents }} />
     </div>
+  ) : (
+    <>
+      {aboutIntro && <AboutIntro slot="hero" />}
+      {pageHeroImage && !editorialImage && !aboutIntro && <HeroBanner slot="hero" name={pageHeroImage} alt={title} />}
+      {editorialImage ? (
+        <EditorialHero title={title} description={pageDescription} imageName={editorialImage} alt={title}>
+          <Published {...dates} />
+          <Content components={{ TableOfContents }} />
+        </EditorialHero>
+      ) : (
+        <div class="content-measure">
+          <h1 class:list={[isDsb && "max-sm:text-[clamp(1.25rem,6.4vw,2.25rem)]"]}>{title}</h1>
+          <Published {...dates} />
+
+          <Content components={{ TableOfContents }} />
+        </div>
+      )}
+    </>
   )}
 </MinimalPage>

@@ -1,0 +1,52 @@
+---
+import ResponsiveImage from "../ResponsiveImage.astro";
+import { ResponsiveImageLoading } from "../ResponsiveImageLoading";
+
+interface Props {
+  name: string;
+  alt?: string;
+  caption?: string;
+  /** LCP hero images only; every other editorial image stays lazy. */
+  eager?: boolean;
+  fit?: "contain" | "cover";
+  /** Reserved aspect ratio, e.g. "3/2" or "4/5", to avoid layout shift. */
+  aspect?: string;
+  /** Tailwind aspect classes on the image frame, e.g. "aspect-[3/2]". */
+  frameClass?: string;
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  name,
+  alt,
+  caption,
+  eager = false,
+  fit = "contain",
+  aspect,
+  frameClass,
+  sizes,
+  class: className
+} = Astro.props;
+---
+
+<figure class:list={["m-0 w-full min-w-0", className]}>
+  <div
+    class:list={["relative flex w-full items-center justify-center overflow-hidden cursor-zoom-in", frameClass]}
+    style={aspect ? `aspect-ratio: ${aspect};` : undefined}
+  >
+    <ResponsiveImage
+      name={name}
+      alt={alt}
+      loading={eager ? ResponsiveImageLoading.EAGER : ResponsiveImageLoading.LAZY}
+      fit={fit}
+      sizes={sizes}
+      class:list={["block w-full", fit === "cover" ? "h-full" : "h-auto"]}
+    />
+  </div>
+  {caption && (
+    <figcaption class="mt-2 text-sm leading-relaxed text-base-content/70 text-left!">
+      {caption}
+    </figcaption>
+  )}
+</figure>

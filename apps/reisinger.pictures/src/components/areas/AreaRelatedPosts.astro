@@ -2,6 +2,7 @@
 import { type CollectionEntry } from "astro:content";
 
 import PortfolioCard from "../PortfolioCard.astro";
+import PortfolioCarousel from "../PortfolioCarousel.astro";
 
 interface Props {
   posts: CollectionEntry<"portfolio">[];
@@ -10,14 +11,27 @@ interface Props {
   heading?: string;
   /** Sport pages show the publication date; every other page keeps it hidden. */
   showDate?: boolean;
+  /** Use the shared carousel (sport pages) instead of the static card grid. */
+  carousel?: boolean;
+  /** Cards shown before the rest are loaded from the carousel template. */
+  initialCount?: number;
+  class?: string;
 }
 
-const { posts, portfolioPrefix, heading = "Aktuelle Einblicke", showDate = false } = Astro.props;
+const {
+  posts,
+  portfolioPrefix,
+  heading = "Aktuelle Einblicke",
+  showDate = false,
+  carousel = false,
+  initialCount,
+  class: className
+} = Astro.props;
 ---
 
 {/* Markup moved verbatim from the former area template, shared by both compositions. */}
 {posts.length > 0 && (
-  <div class="[&:not(:nth-child(3))]:mt-16 [&:not(:nth-child(3))]:pt-10 [&:not(:nth-child(3))]:border-t [&:not(:nth-child(3))]:border-base-200">
+  <div class:list={["[&:not(:nth-child(3))]:mt-16 [&:not(:nth-child(3))]:pt-10 [&:not(:nth-child(3))]:border-t [&:not(:nth-child(3))]:border-base-200", className]}>
     <div class="flex items-center justify-between mb-8">
       <h2 class="text-3xl font-black m-0">{heading}</h2>
       {portfolioPrefix && (
@@ -26,8 +40,17 @@ const { posts, portfolioPrefix, heading = "Aktuelle Einblicke", showDate = false
         </a>
       )}
     </div>
-    <div class="grid gap-y-4 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3">
-      {posts.map(post => <PortfolioCard post={post} showDate={showDate} />)}
-    </div>
+    {carousel ? (
+      <PortfolioCarousel
+        posts={posts}
+        showDate={showDate}
+        initialCount={initialCount}
+        ariaLabel={heading}
+      />
+    ) : (
+      <div class="grid gap-y-4 md:grid-cols-2 md:gap-x-4 xl:grid-cols-3">
+        {posts.map(post => <PortfolioCard post={post} showDate={showDate} />)}
+      </div>
+    )}
   </div>
 )}

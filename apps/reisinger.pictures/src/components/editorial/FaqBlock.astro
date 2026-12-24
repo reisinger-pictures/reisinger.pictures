@@ -1,0 +1,13 @@
+---
+import { isFaqCategory } from "../../data/faq";
+import FaqSection from "../FaqSection.astro";
+
+interface Props {
+  category: string;
+  heading?: string;
+}
+
+const { category, heading } = Astro.props;
+---
+
+{isFaqCategory(category) && <FaqSection category={category} heading={heading} />}

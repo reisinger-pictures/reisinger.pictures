@@ -1,0 +1,46 @@
+---
+import ContactCTA from "@reisinger/shared/components/ContactCTA.astro";
+
+import { getArea } from "../../data/areas";
+import HeroImage from "./HeroImage.astro";
+import ImageSlideshow from "./ImageSlideshow.astro";
+import LatestPortfolio from "./LatestPortfolio.astro";
+
+interface Props {
+  /** Stable club/team area id, e.g. "sport/bwl". */
+  area: string;
+  /** Number of photographs in the best-of slideshow. */
+  bestOfCount?: number;
+  /** Optional individual lead override; defaults to the area description. */
+  lead?: string;
+}
+
+const { area: areaId, bestOfCount = 8, lead } = Astro.props;
+const area = await getArea(areaId);
+if (!area) throw new Error(`ClubPortfolio: Area "${areaId}" nicht gefunden.`);
+
+const bestOf = area.data.images.slice(0, bestOfCount);
+const hero = area.data.heroImage ?? bestOf[0];
+const subjectPrefix = "SPORT" as const;
+---
+
+<HeroImage image={hero} title={area.data.name} lead={lead ?? area.data.description} />
+
+{bestOf.length > 1 && (
+  <ImageSlideshow images={bestOf} label={`Best-of: ${area.data.name}`} />
+)}
+
+<LatestPortfolio area={area.id} />
+
+<section class="not-prose mt-16 border-t border-base-200 pt-10" aria-label="Kontakt">
+  <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+    <p class="m-0 text-base-content/85">
+      Interesse an Bildern von {area.data.name}? Schreib mir für eine Anfrage oder um die Galerie zu besprechen.
+    </p>
+    <ContactCTA
+      text="Bilder anfragen"
+      subjectPrefix={subjectPrefix}
+      class="min-h-12 whitespace-normal"
+    />
+  </div>
+</section>

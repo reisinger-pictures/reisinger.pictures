@@ -33,7 +33,7 @@ export default function PricingCalculator(props: Props) {
 
   const contactLink = createMemo(() => {
     let msg = "Hallo Florian,\n\nich interessiere mich für eine Jam-Session im B2C Flex-Tarif.\n\n";
-    msg += "Konfiguration:\n- Bereich: " + (shootingType() === "akt" ? "Akt & Boudoir" : shootingType() === "couples" ? "Pärchen & Liebe" : "Portrait & Beauty") + "\n";
+    msg += "Konfiguration:\n- Bereich: " + (shootingType() === "akt" ? "Boudoir, Fine Art & Akt" : shootingType() === "couples" ? "Pärchen & Liebe" : "Portrait & Beauty") + "\n";
     msg += "- Dauer: 1,5 bis 2 Stunden\n";
     msg += "- Setup: " + (setupType() === "indoor" ? "Indoor Fotostudio (+ Setup-Pakt)" : setupType() === "outdoor_flash" ? "Outdoor mit mobilem Blitz-Setup (+ Setup-Pakt)" : "Outdoor mit natürlichem Licht") + "\n";
     msg += "- Erwartete Bilderanzahl: " + totalImages() + " Stück\n";
@@ -109,7 +109,7 @@ export default function PricingCalculator(props: Props) {
               👩&zwj;❤️&zwj;👨 Pärchen & Liebe
             </button>
             <button type="button" aria-pressed={shootingType() === "akt"} class={"btn btn-sm justify-start border-2 " + (shootingType() === "akt" ? "btn-primary text-primary-content border-primary" : "btn-outline border-base-300 text-base-content")} onClick={() => setShootingType("akt")}>
-              🔒 Akt & Boudoir (Sicherer Raum)
+              🔒 Boudoir, Fine Art & Akt (Sicherer Raum)
             </button>
           </div>
         </div>

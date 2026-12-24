@@ -70,7 +70,8 @@ const matchingContent = (await Promise.all(
 
 const urlAncestors = matchingContent.flatMap(k => k)
   .filter(({ path }) => path !== "" && path !== url && url.startsWith(`${path}/`))
-  .sort(({ path: a }, { path: b }) => a.length - b.length);
+  .sort(({ path: a }, { path: b }) => a.length - b.length)
+  .filter(({ path }, index, all) => all.findIndex(item => item.path === path) === index);
 
 const testimonialId = extractTestimonialId(url);
 const detailType = testimonialId !== undefined

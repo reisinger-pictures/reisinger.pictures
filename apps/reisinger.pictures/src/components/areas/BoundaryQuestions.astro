@@ -1,0 +1,52 @@
+---
+// Shared questions/boundaries block for the Akt offer page and the unpublished
+// standalone draft (`src/pages/shootings/akt/_aufnahmebereiche.astro`), so both
+// pages always communicate the same distinction: what I may see during the
+// shoot vs. what stays visible in the finished image.
+
+const principles = [
+  "Ob das Ausziehen selbst fotografiert wird, vereinbaren wir vorher.",
+  "Ein unbeobachteter Kleidungswechsel ist jederzeit möglich.",
+  "Vereinbarte Grenzen dürfen immer enger gesetzt werden – auch mitten im Shooting.",
+  "Mehr Nacktheit ist kein Zeichen größeren Vertrauens.",
+  "Was aufgenommen werden darf und was veröffentlicht werden darf, sind zwei getrennte Vereinbarungen.",
+  "Eine vereinbarte Obergrenze ist kein Ziel, das erreicht werden muss."
+];
+---
+
+<section class="not-prose mt-14 rounded-3xl border border-primary/20 bg-primary/5 p-6 md:p-10" aria-labelledby="fragen-heading">
+  <h2 id="fragen-heading" class="m-0 text-left text-2xl font-bold text-base-content md:text-3xl">
+    Was darf die Kamera sehen? Was darf ich sehen?
+  </h2>
+
+  <div class="mt-3 max-w-3xl space-y-3 text-base leading-relaxed text-base-content/75">
+    <p>
+      Das sind zwei Fragen, die ich bei der Vorbereitung besonders gerne stelle – und die Antworten
+      können ganz unterschiedlich ausfallen. Vielleicht fühlst du dich mit unbekleidetem Oberkörper wohl,
+      möchtest aber, dass deine Brust auf den Aufnahmen vollständig verdeckt bleibt. Vielleicht möchtest
+      du während des gesamten Shootings ein Kleidungsstück darüber tragen. Vielleicht ist dir wichtig,
+      dass ich als Fotograf etwas sehen darf, die Kamera aber nicht – oder umgekehrt.
+    </p>
+    <p>
+      Dazu gehört für mich eine dritte Frage: <strong>Was darf auf dem fertigen Bild zu sehen sein?</strong>
+      Denn was ich während des Shootings sehe und was am Ende im Bild bleibt, ist nicht dasselbe.
+      Vielleicht ist es in Ordnung, dass ich etwas sehe, das später nicht auf den Fotos sichtbar sein soll.
+      Vielleicht möchtest du im Bild mehr zeigen, als du während des Shootings offen zeigen möchtest.
+      Wir halten das getrennt fest: was ich sehen darf, was die Kamera aufnehmen darf und was am Ende
+      im Bild sichtbar bleiben soll.
+    </p>
+    <p>
+      Für die Umsetzung macht das einen Unterschied. Je genauer ich deine Vorstellungen kenne, desto
+      besser kann ich Licht, Perspektive und Posen darauf abstimmen.
+    </p>
+  </div>
+
+  <ul class="mt-5 grid gap-2 text-sm leading-relaxed text-base-content/70 sm:grid-cols-2">
+    {principles.map((principle) => (
+      <li class="flex gap-2">
+        <span class="mt-0.5 text-primary" aria-hidden="true">•</span>
+        <span>{principle}</span>
+      </li>
+    ))}
+  </ul>
+</section>

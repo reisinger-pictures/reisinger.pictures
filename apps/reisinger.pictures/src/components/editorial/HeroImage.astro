@@ -1,0 +1,62 @@
+---
+import { computeSizes } from "@reisinger/shared/utils/Breakpoints";
+
+import EditorialImage from "./EditorialImage.astro";
+
+interface Props {
+  image: string;
+  alt?: string;
+  eyebrow?: string;
+  /** Rendered as the single H1 of the page. */
+  title?: string;
+  lead?: string;
+  /** Tailwind classes for the photograph frame (e.g. aspect classes for sport). */
+  frameClass?: string;
+  /** `contain` preserves every approved crop (default); `cover` fills a fixed frame. */
+  fit?: "contain" | "cover";
+  class?: string;
+}
+
+const {
+  image,
+  alt,
+  eyebrow,
+  title,
+  lead,
+  frameClass,
+  fit = "contain",
+  class: className
+} = Astro.props;
+
+const heroSizes = computeSizes({ sm: 1, md: 1, lg: 1, xl: 1, "2xl": 1 })
+  .replace("100vw", "calc(100vw - 2rem)");
+const hasText = eyebrow !== undefined || title !== undefined || lead !== undefined;
+---
+
+<header class:list={["not-prose", !hasText && "mb-10 md:mb-14", className]}>
+  <div class="w-full" data-gallery="hero">
+    <EditorialImage
+      name={image}
+      alt={alt ?? title}
+      eager={true}
+      fit={fit}
+      sizes={heroSizes}
+      frameClass={frameClass ?? (fit === "cover" ? "aspect-[3/2] max-h-[80vh]" : "[&_img]:max-h-[80vh]")}
+    />
+  </div>
+  {hasText && (
+    <div class="mt-6 max-w-3xl">
+      {eyebrow && (
+        <p class="m-0 mb-3 text-xs font-medium uppercase tracking-[0.18em] text-base-content/70">{eyebrow}</p>
+      )}
+      {title && (
+        <h1 class="m-0 text-left! text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+          {title}
+        </h1>
+      )}
+      {lead && (
+        <p class="m-0 mt-4 text-lg leading-relaxed text-base-content/85">{lead}</p>
+      )}
+    </div>
+  )}
+</header>

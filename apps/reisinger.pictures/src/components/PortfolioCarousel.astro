@@ -1,0 +1,160 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import CarouselControls from "./CarouselControls.astro";
+import PortfolioCard from "./PortfolioCard.astro";
+import SnapCarouselScript from "./SnapCarouselScript.astro";
+
+interface Props {
+  posts: CollectionEntry<"portfolio">[];
+  ariaLabel: string;
+  /** Number of cards rendered immediately; the rest stay inert in a template. */
+  initialCount?: number;
+  /** Show the post's publication date on every card. */
+  showDate?: boolean;
+  /** Number of next cards appended ahead while scrolling horizontally. */
+  loadMoreBatchSize?: number;
+  class?: string;
+}
+
+const {
+  posts,
+  ariaLabel,
+  initialCount = 6,
+  showDate = false,
+  loadMoreBatchSize,
+  class: className
+} = Astro.props;
+
+const visibleCount = Math.min(Math.max(1, initialCount), posts.length);
+const initialPosts = posts.slice(0, visibleCount);
+const remainingPosts = posts.slice(visibleCount);
+// Start with the newest post centered; the informative predecessor card peeks
+// in from the left and the end card only appears once every post is loaded.
+const initialIndex = 0;
+const batchSize = Math.max(1, loadMoreBatchSize ?? visibleCount);
+
+// Card width grows from 48rem to 52rem (xl) and 60rem (2xl) inside the
+// max-w-6xl/7xl row; these modifiers make ResponsiveImage request matching
+// variants instead of a 1-column 1320px source.
+const imageSizeModifiers = {
+  sm: 1.22,
+  md: 1.22,
+  lg: 1.25,
+  xl: 1.37,
+  "2xl": 1.375
+};
+---
+
+{posts.length > 0 && (
+  <div
+    class:list={["mx-auto w-full max-w-6xl 2xl:max-w-7xl min-w-0", className]}
+    data-snap-carousel
+    data-total={posts.length}
+    data-batch={batchSize}
+    data-initial={initialIndex}
+    data-wheel="true"
+    data-drag="true"
+  >
+    <CarouselControls total={posts.length} itemLabel="Portfolio-Beitrag" showDots={false} class="mb-4" />
+
+    <div
+      class="carousel carousel-center carousel-horizontal w-full min-w-0 cursor-grab snap-x snap-mandatory scroll-smooth overscroll-x-contain overflow-x-auto active:cursor-grabbing motion-reduce:scroll-auto"
+      role="region"
+      aria-label={ariaLabel}
+      aria-roledescription="Karussell"
+      tabindex="0"
+      data-track
+    >
+      <div
+        class="w-[calc((100%_-_min(82%,48rem))_/_2)] shrink-0 xl:w-[calc((100%_-_min(82%,52rem))_/_2)] 2xl:w-[calc((100%_-_min(82%,60rem))_/_2)]"
+        aria-hidden="true"
+      ></div>
+
+      {/* Informative predecessor card peeks to the left of the newest post.
+          It matches the neighbouring card surface (neutral grey, same shadow)
+          and stays empty below xl where the peek is too narrow to read. */}
+      <div
+        class="carousel-item w-[min(82%,48rem)] xl:w-[min(82%,52rem)] 2xl:w-[min(82%,60rem)] shrink-0 snap-align-none px-2"
+        aria-hidden="true"
+        data-placeholder="start"
+      >
+        <div class="card h-full min-h-80 w-full overflow-hidden rounded-none border border-base-300 bg-base-300 shadow-md">
+          <div class="flex w-full flex-1 flex-col items-end justify-center bg-base-100/90 backdrop-blur-sm">
+            <div class="hidden h-full flex-col items-end justify-center gap-2 px-6 py-8 text-right xl:flex">
+              <span class="h-px w-10 bg-base-content/30" aria-hidden="true"></span>
+              <span class="text-xs font-semibold uppercase tracking-widest text-base-content/60">Alle</span>
+              <span class="text-xs font-semibold uppercase tracking-widest text-base-content/60">Einblicke</span>
+              <span class="text-sm font-medium text-base-content/70">{posts.length}</span>
+              <span class="text-xs text-base-content/60">Beiträge</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {initialPosts.map((post, index) => (
+        <div
+          class="carousel-item w-[min(82%,48rem)] xl:w-[min(82%,52rem)] 2xl:w-[min(82%,60rem)] shrink-0 snap-center snap-always px-2"
+          role="group"
+          aria-roledescription="Beitrag"
+          aria-label={`${index + 1} von ${posts.length}`}
+          data-slide
+        >
+          <PortfolioCard
+            post={post}
+            showDate={showDate}
+            imageSizeModifiers={imageSizeModifiers}
+            class="h-full"
+          />
+        </div>
+      ))}
+      {remainingPosts.length > 0 && (
+        <template data-template>
+          {remainingPosts.map((post, index) => (
+            <div
+              class="carousel-item w-[min(82%,48rem)] xl:w-[min(82%,52rem)] 2xl:w-[min(82%,60rem)] shrink-0 snap-center snap-always px-2"
+              role="group"
+              aria-roledescription="Beitrag"
+              aria-label={`${visibleCount + index + 1} von ${posts.length}`}
+              data-slide
+            >
+              <PortfolioCard
+                post={post}
+                showDate={showDate}
+                imageSizeModifiers={imageSizeModifiers}
+                class="h-full"
+              />
+            </div>
+          ))}
+        </template>
+      )}
+
+      <div
+        class:list={[
+          "carousel-item w-[min(82%,48rem)] xl:w-[min(82%,52rem)] 2xl:w-[min(82%,60rem)] shrink-0 snap-align-none px-2",
+          remainingPosts.length > 0 && "hidden"
+        ]}
+        hidden={remainingPosts.length > 0}
+        aria-hidden="true"
+        data-placeholder="end"
+      >
+        <div class="card h-full min-h-80 w-full overflow-hidden rounded-none border border-base-300 bg-base-300 shadow-md">
+          <div class="flex w-full flex-1 flex-col items-start justify-center bg-base-100/90 backdrop-blur-sm">
+            <div class="hidden h-full flex-col items-start justify-center gap-2 px-6 py-8 text-left xl:flex">
+              <span class="icon-[mdi--check-circle-outline] text-3xl text-base-content/40" aria-hidden="true"></span>
+              <span class="text-xs font-semibold uppercase tracking-widest text-base-content/60">Alle Beiträge</span>
+              <span class="text-xs font-semibold uppercase tracking-widest text-base-content/60">geladen</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="w-[calc((100%_-_min(82%,48rem))_/_2)] shrink-0 xl:w-[calc((100%_-_min(82%,52rem))_/_2)] 2xl:w-[calc((100%_-_min(82%,60rem))_/_2)]"
+        aria-hidden="true"
+      ></div>
+    </div>
+
+    <SnapCarouselScript />
+  </div>
+)}

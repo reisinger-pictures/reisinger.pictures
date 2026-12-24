@@ -1,0 +1,47 @@
+---
+import { getCollection } from "astro:content";
+
+import { getArea, isSportArea } from "../../data/areas";
+import FeaturedTestimonials from "../FeaturedTestimonials.astro";
+import ReviewCards from "../ReviewCards.astro";
+
+interface Props {
+  /** Stable area id, e.g. "akt", "sport", "sport/bwl". */
+  area: string;
+  heading?: string;
+  eyebrow?: string;
+  /** Render only the named testimonial (e.g. a quote between image groups). */
+  quote?: boolean;
+  class?: string;
+}
+
+const { area: areaId, heading = "Kundenstimmen", eyebrow = "Erfahrungen", quote = false, class: className } = Astro.props;
+const area = await getArea(areaId);
+if (!area) throw new Error(`AreaReviews: Area "${areaId}" nicht gefunden.`);
+
+const categoryType = isSportArea(area) ? "sport" : area.id;
+const categoryReviews = (await getCollection("testimonials", ({ data }) => data.type === categoryType))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const featuredSlugs: string[] = area.data.testimonials?.map(entry => entry.id) ?? [];
+const shownSlugs = featuredSlugs.length > 0 ? featuredSlugs : categoryReviews.slice(0, 2).map(entry => entry.id);
+---
+
+{!quote ? (
+  shownSlugs.length > 0 && (
+    <section class:list={["not-prose mt-16", className]} aria-labelledby={`reviews-${area.id.replaceAll("/", "-")}`}>
+      <p class="m-0 mb-2 text-xs font-medium uppercase tracking-[0.18em] text-base-content/65">{eyebrow}</p>
+      <h2 id={`reviews-${area.id.replaceAll("/", "-")}`} class="m-0 mb-8 text-left! text-2xl font-semibold md:text-3xl">
+        {heading}
+      </h2>
+      <FeaturedTestimonials
+        slug={categoryType}
+        featuredTestimonials={shownSlugs}
+        categoryTestimonials={categoryReviews}
+      />
+    </section>
+  )
+) : shownSlugs.length > 0 ? (
+  <div class:list={["not-prose my-10 max-w-3xl mx-auto", className]}>
+    <ReviewCards slugs={shownSlugs.slice(0, 1)} />
+  </div>
+) : null}

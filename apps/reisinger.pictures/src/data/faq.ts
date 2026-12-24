@@ -13,7 +13,7 @@ import { resolvePriceTokens } from "./price-display";
  * `**bold**`. Everything else is escaped, so content can never inject HTML.
  */
 
-export const FAQ_CATEGORY_IDS = ["beauty", "couples", "akt", "personal-branding", "sport"] as const;
+export const FAQ_CATEGORY_IDS = ["beauty", "couples", "akt", "tfp", "personal-branding", "sport"] as const;
 
 export type FaqCategory = (typeof FAQ_CATEGORY_IDS)[number];
 
