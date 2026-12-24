@@ -2,12 +2,9 @@ import imageHosts from "../../image-hosts.json" with { type: "json" };
 
 // The production image CDN is split across one Cloudflare Pages project per
 // hash prefix (see image-hosts.json and docs/plans/image-hosting-split.md).
-// An explicit PUBLIC_IMAGE_CDN_URL pointing anywhere else (preview/staging)
-// disables the split, matching astro.config.mjs.
-const PRODUCTION_IMAGE_CDN_URL = "https://images.reisinger.pictures";
-const configuredBaseUrl = import.meta.env.PUBLIC_IMAGE_CDN_URL ?? "/imagedist";
-
-export const IMAGE_BASE_URL = configuredBaseUrl;
+// An explicit PUBLIC_IMAGE_CDN_URL override (preview/staging) serves all
+// variants from that base URL and disables the split, matching astro.config.mjs.
+const explicitBaseUrl = import.meta.env.PUBLIC_IMAGE_CDN_URL ?? undefined;
 
 const hostByPrefix = Object.values(imageHosts.groups as Record<string, { prefixes: string[]; host: string }>)
   .flatMap(group => group.prefixes.map(prefix => [prefix, group.host] as const))
@@ -15,12 +12,14 @@ const hostByPrefix = Object.values(imageHosts.groups as Record<string, { prefixe
 
 /**
  * Resolve the CDN origin for a variant file path (`<2hex>/<hash>_<width>.<ext>`).
- * Longest prefix wins; the configured base URL is the fallback.
+ * Longest prefix wins. Unknown prefixes are an error: there is no fallback host.
  */
 export function imageBaseUrl(file: string): string {
-  if (configuredBaseUrl !== PRODUCTION_IMAGE_CDN_URL) return configuredBaseUrl;
+  if (explicitBaseUrl) return explicitBaseUrl;
+  if (!import.meta.env.PROD) return "/imagedist";
   const match = hostByPrefix.find(([prefix]) => file.startsWith(prefix));
-  return match ? `https://${match[1]}` : configuredBaseUrl;
+  if (!match) throw new Error(`image-config: no image host group for variant "${file}"`);
+  return `https://${match[1]}`;
 }
 
 export function imageUrl(file: string): string {

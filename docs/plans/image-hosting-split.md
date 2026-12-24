@@ -2,12 +2,12 @@
 
 **Status:** Done (2026-12-23 deployed; default `pnpm run deploy` switched 2026-12-24)
 
-Goal: move `images.reisinger.pictures` off the VPS onto Cloudflare Pages without
+Goal: move the image CDN off the VPS onto Cloudflare Pages without
 exceeding the Pages Free limits. The website (`reisinger.pictures`) already runs
 on Pages.
 
 Implementation: `image-hosts.json`, `packages/tools/scripts/image-hosts.mjs`,
-`rewrite-image-hosts.mjs`, `stage-image-hosts.mjs`, `verify-image-hosts.mjs` and
+`stage-image-hosts.mjs`, `verify-image-hosts.mjs` and
 `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`,
 `pnpm run deploy:preview`, `pnpm run deploy:split:dry-run`). Custom domains per group are a one-time setup
 at cutover.
@@ -81,8 +81,10 @@ change (deploy the new group, deploy the new HTML, then prune the old files).
 The URL resolution is at the source: `@all-the.rest/astro-image-cdn` 0.6.0
 receives the group map as `baseUrlGroups` from `astro.config.mjs`, and
 `src/images/image-config.ts` resolves the same map for single-URL consumers
-(`https://<x>.images.reisinger.pictures/<2hex>/<file>`). `rewrite-image-hosts.mjs`
-remains as an idempotent fallback over built output.
+(`https://<x>.images.reisinger.pictures/<2hex>/<file>`). Every two-character hex
+hash prefix is mapped to a group, so no URL falls back to another host; the
+build fails if a prefix lacks a group, and `image-config.ts` throws on an
+unknown variant path.
 
 When a group approaches ~16,000 files, split it by a second hex nibble: add
 two-character prefix entries (for example `a0`, `a1`, ...) for that group in
@@ -92,23 +94,21 @@ group first, then the new HTML, then remove old files.
 ## Implementation
 
 1. `apps/reisinger.pictures/image-hosts.json` - group -> { prefixes, host, Pages project }.
-2. `packages/tools/scripts/image-hosts.mjs` - shared loader/validator, URL
-   rewrite (`rewriteImageHosts`) and staging into hardlinked trees.
-3. `rewrite-image-hosts.mjs` - rewrite absolute image URLs in the built site
-   (idempotent fallback; a no-op once the library emits group hosts).
-4. `stage-image-hosts.mjs` - hardlinked `.pagesdist/<group>/` trees with a
+2. `packages/tools/scripts/image-hosts.mjs` - shared loader/validator and
+   staging into hardlinked trees.
+3. `stage-image-hosts.mjs` - hardlinked `.pagesdist/<group>/` trees with a
    per-group `_headers` (immutable caching) and a change manifest.
-5. `verify-image-hosts.mjs` - every mapped URL in `dist` must exist in its group
-   tree; fails if any URL still points at the old host.
-6. `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`;
+4. `verify-image-hosts.mjs` - every mapped URL in `dist` must exist in its group
+   tree; fails if any image URL points at a non-group host.
+5. `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`;
    `--preview` for website preview, `--dry-run` for the prepared path) - build ->
-   rewrite -> stage -> verify -> deploy changed groups (creating missing Pages
-   projects) -> save `.imagecache/pages-hosts.json` -> deploy the website.
-7. The library `@all-the.rest/astro-image-cdn` (0.6.0) resolves `baseUrlGroups`
-   itself, so `astro.config.mjs` can emit group hosts directly.
+   stage -> verify -> deploy changed groups (creating missing Pages projects) ->
+   save `.imagecache/pages-hosts.json` -> deploy the website.
+6. The library `@all-the.rest/astro-image-cdn` (0.6.0) resolves `baseUrlGroups`
+   itself, so `astro.config.mjs` emits group hosts directly.
 
 Verified dry run (2026-12-23): 302 pages built, 95,332 image URLs mapped to the
-16 groups, 0 missing, 0 left on the old host, ~2,000 files per group.
+16 groups, 0 missing, 0 on non-group hosts, ~2,000 files per group.
 
 ## Cutover (done, 2026-12-23)
 
@@ -121,12 +121,12 @@ Verified dry run (2026-12-23): 302 pages built, 95,332 image URLs mapped to the
    attached to the 16 projects (one-time dashboard/API setup).
 3. HTTPS and one image per host verified (200, `image/avif` or `image/webp`,
    `public, max-age=31536000, immutable`); built pages reference the group hosts.
-4. `images.reisinger.pictures` stays on the VPS untouched as fallback and is still
-   reachable via the legacy `sync-images.sh` (`pnpm run deploy:images`).
+4. On 2026-12-24 the VPS fallback was removed completely: `sync-images.sh`,
+   `deploy:images`, the URL-rewrite fallback and the legacy-host references are
+   gone. `verify-image-hosts.mjs` now fails on any non-group image host.
 
-Rollback: redeploy the previous `dist`. `images.reisinger.pictures` remains on the VPS
-unchanged; old content-hashed image URLs remain valid as long as they are part of the
-deployed group snapshot.
+Rollback: redeploy the previous `dist`. Old content-hashed image URLs remain valid
+as long as they are part of the deployed group snapshot.
 
 ## Settled decisions
 

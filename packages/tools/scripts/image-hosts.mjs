@@ -13,9 +13,6 @@ const HASH_DIR_RE = /^[0-9a-f]{2}$/;
  */
 export function loadImageHosts(configPath) {
   const config = JSON.parse(readFileSync(configPath, "utf8"));
-  if (typeof config.sourceHost !== "string" || config.sourceHost.length === 0) {
-    throw new Error(`${configPath}: sourceHost is required`);
-  }
   if (!config.groups || typeof config.groups !== "object") {
     throw new Error(`${configPath}: groups is required`);
   }
@@ -43,31 +40,12 @@ export function loadImageHosts(configPath) {
   }
 
   return {
-    sourceHost: config.sourceHost,
     groups: byName,
     resolve(prefix2) {
       if (typeof prefix2 !== "string" || prefix2.length < 2) return null;
       return byPrefix.get(prefix2.slice(0, 2)) ?? byPrefix.get(prefix2.slice(0, 1)) ?? null;
     },
   };
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * Rewrite absolute image URLs from the single CDN host to the group host:
- * https://images.reisinger.pictures/ab/<hash>_1200.webp
- *   -> https://a.images.reisinger.pictures/ab/<hash>_1200.webp
- * Unknown prefixes are left untouched (the old host keeps serving them).
- */
-export function rewriteImageHosts(text, hosts) {
-  const re = new RegExp(`https://${escapeRegExp(hosts.sourceHost)}/([0-9a-f]{2})/`, "g");
-  return text.replace(re, (match, prefix) => {
-    const group = hosts.resolve(prefix);
-    return group ? `https://${group.host}/${prefix}/` : match;
-  });
 }
 
 /** Recursively list files as POSIX-style paths relative to root. */

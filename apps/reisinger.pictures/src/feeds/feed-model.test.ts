@@ -107,14 +107,14 @@ describe("xmlEscape", () => {
 
 describe("mediaContentXml", () => {
   it("renders a media:content element with dimensions", () => {
-    const xml = mediaContentXml({ url: "https://images.reisinger.pictures/ab/hash_1200.webp", width: 1200, height: 800 });
+    const xml = mediaContentXml({ url: "https://a.images.reisinger.pictures/ab/hash_1200.webp", width: 1200, height: 800 });
     expect(xml).toBe(
-      `<media:content url="https://images.reisinger.pictures/ab/hash_1200.webp" type="image/webp" medium="image" width="1200" height="800"/>`
+      `<media:content url="https://a.images.reisinger.pictures/ab/hash_1200.webp" type="image/webp" medium="image" width="1200" height="800"/>`
     );
   });
 
   it("omits dimensions when not available", () => {
-    const xml = mediaContentXml({ url: "https://images.reisinger.pictures/ab/hash_1200.webp" });
+    const xml = mediaContentXml({ url: "https://a.images.reisinger.pictures/ab/hash_1200.webp" });
     expect(xml).not.toContain("width=");
     expect(xml).not.toContain("height=");
   });

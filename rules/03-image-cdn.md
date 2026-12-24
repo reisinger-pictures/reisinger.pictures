@@ -1,18 +1,21 @@
-# Regel 03 – Bild-CDN (images.reisinger.pictures) & Caddy-Konfiguration
+# Regel 03 – Bild-CDN (Cloudflare Pages)
 
 ## Kontext
-Bilder werden im Astro-Build nach `.imagedist/` geschrieben. Im Normalfall werden sie über
-16 hash-präfix-getrennte Cloudflare-Pages-Projekte ausgeliefert: `image-hosts.json` ordnet jeden
+Bilder werden im Astro-Build nach `.imagedist/` geschrieben und über 16
+hash-präfix-getrennte Cloudflare-Pages-Projekte ausgeliefert: `image-hosts.json` ordnet jeden
 Zwei-Zeichen-Präfix einer Gruppe (`<x>.images.reisinger.pictures`, Projekt `reisinger-images-<x>`)
 zu; `astro.config.mjs` gibt die Gruppen via `baseUrlGroups` an `@all-the.rest/astro-image-cdn`,
-`src/images/image-config.ts` löst sie für `resolveCdnImage()` auf. Deployment über
-`apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`): geänderte Bildgruppen vor
-der Website, lokaler Zustand `.imagecache/pages-hosts.json`. Der VPS (`vps.reisinger.pictures`,
-`images.reisinger.pictures`) bleibt als Fallback bestehen und wird nur noch über das Legacy-Skript
-`apps/reisinger.pictures/sync-images.sh` (`pnpm run deploy:images`) aktualisiert; die
-Caddy-Konfiguration dort bleibt für diesen Fallback erhalten.
+`src/images/image-config.ts` löst sie für `resolveCdnImage()` auf. Jeder Hex-Präfix ist einer
+Gruppe zugeordnet; der Build bricht ab, wenn eine Gruppe fehlt. `image-config.ts` wirft bei
+unbekanntem Präfix statt auf einen anderen Host zurückzufallen. Die `baseUrl` der Integration
+ist die Website-Origin (`https://reisinger.pictures`, Pflichtfeld der Library) und wird für
+keine Varianten-URL verwendet; ein explizites `PUBLIC_IMAGE_CDN_URL` (Preview/Staging) schaltet
+die Gruppen auf diese eine Basis-URL um, im Dev-Server kommen die Bilder aus `/imagedist`.
+Deployment über `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`): geänderte
+Bildgruppen vor der Website, lokaler Zustand `.imagecache/pages-hosts.json`. Es gibt keinen
+VPS- oder Legacy-Host-Fallback.
 
-## Gelungsregeln
+## Geltungsregeln
 - **Formate & Qualität:** `image-cdn-options.json` erzeugt pro Breite **AVIF zuerst
   und WebP danach** (`formats: ["avif", "webp"]`, `quality: 80`). `ResponsiveImage.astro`
   delegiert das `<picture>` an `CdnImage` aus `@all-the.rest/astro-image-cdn`
@@ -21,9 +24,7 @@ Caddy-Konfiguration dort bleibt für diesen Fallback erhalten.
   `<img>` weiter, Layout-Klassen an das `<picture>` via `pictureClass="contents"`.
   Breiten, Formate, Qualität und Efforts kommen ausschließlich aus
   `image-cdn-options.json`; die Integration stellt sie als `imageConfig.service.config`
-  bereit. Die BaseUrl setzt `astro.config.mjs` aus `PUBLIC_IMAGE_CDN_URL`
-  (Default `https://images.reisinger.pictures`), nicht `image-cdn-options.json`.
-  `ResponsiveImage` hat deshalb keinen `widths`-Prop und keine eigene
+  bereit. `ResponsiveImage` hat deshalb keinen `widths`-Prop und keine eigene
   srcset-/Varianten-Logik; direkte `getImage`-Aufrufe für Raster/SVG gibt es im
   Projekt nicht mehr. `resolveCdnImage()` bleibt bewusst bei WebP (Social-Meta und
   andere Verbraucher ohne `<picture>`).
@@ -38,15 +39,14 @@ Caddy-Konfiguration dort bleibt für diesen Fallback erhalten.
   (~104 ms statt ~635 ms pro 1200er-Variante bei Effort 4); der Effort
   beeinflusst Rechenzeit und Dateigröße (+18–31 % gegenüber Effort 4), nicht
   die visuelle Qualität.
-- **Caching:** Alle Bildassets (`.webp`, `.avif`, `.jpg`, `.jpeg`, `.png`, `.gif`,
-  `.svg`) sowie `/_astro/*` werden mit `public, max-age=31536000, immutable` ausgeliefert.
-  Astro benennt Assets hash-basiert, daher ist langes Cache sicher.
+- **Caching:** `stage-image-hosts.mjs` schreibt pro Gruppe eine `_headers`-Datei,
+  die alle Bildassets (`.webp`, `.avif`, `.jpg`, `.jpeg`, `.png`, `.gif`, `.svg`)
+  mit `public, max-age=31536000, immutable` ausliefert; die Website setzt dieselben
+  Header für `/_astro/*` in `public/_headers`.
 - **Kein Cache:** `.html`, Root (`/`) und 404-Antworten erhalten `no-cache`,
-  `no-store`, `must-revalidate` (über den `(cdn)`-Snippet in der Caddyfile).
+  `no-store`, `must-revalidate` (über `public/_headers`).
 - **404-Verhalten bei direkten Zugriffen:** Reines `404` ohne Redirect. Ein CDN liefert
   keine schöne 404-Seite aus – Bilder werden ohnehin nur per Hash-URL referenziert.
-- **Struktur:** Die Caddy-Konfiguration nutzt einen wiederverwendbaren `(cdn)`-Snippet.
-  Inline-Duplikate des Caching-Blocks sind verboten.
 
 ## SVG-Unterstützung (Vereins-Logos)
 Die Bild-Pipeline unterstützt seit 2026-08 auch SVG-Quellen (z. B. Vereins-Logos):
@@ -58,18 +58,12 @@ Die Bild-Pipeline unterstützt seit 2026-08 auch SVG-Quellen (z. B. Vereins-Logo
 - **Variant validation:** A variant is reused only when the library's recorded size/mtime (or, on mismatch, its digest) still matches; corrupt outputs are encoded again.
 - **Cleanup:** Image and CDN handling belongs entirely to the library. `packages/tools/scripts/prune-images.mjs` is a thin wrapper around `pruneImages()` (@all-the.rest/astro-image-cdn ≥ 0.4.1): it reads the shared options, validates manifest and referenced files, removes unreferenced variants and a leftover legacy `.imagedist/manifest.json` under the library's writer lock, and reports counts/bytes. Dry run from the app directory: `node ../../packages/tools/scripts/prune-images.mjs --dry-run` (it still creates missing output/cache directories and takes the writer lock).
 - **Deploy ordering:** `apps/reisinger.pictures/scripts/deploy-pages.sh` staged `.imagedist/` in
-  Hardlink-Bäume pro Gruppe, prüft jede Bild-URL in `dist/` gegen die Staging-Dateien, deployt
-  geänderte Gruppen (kompletter Snapshot mit `immutable`-`_headers`) und speichert den
-  Gruppen-Zustand in `.imagecache/pages-hosts.json`, bevor die Website deployed wird. Der
-  VPS-Fallback (`sync-images.sh`: erst Upload ohne Löschen, dann `--delete`-Mirror) bleibt ein
-  getrennter manueller Fallback-Lauf.
+  Hardlink-Bäume pro Gruppe, prüft jede Bild-URL in `dist/` gegen die Staging-Dateien und
+  fails on missing files or non-group hosts, deployt geänderte Gruppen (kompletter Snapshot
+  mit `immutable`-`_headers`) und speichert den Gruppen-Zustand in
+  `.imagecache/pages-hosts.json`, bevor die Website deployed wird.
 
 ## Deployment / Validierung
-- Validierung der Caddyfile vor jedem Reload mit einem temporären Container:
-  ```bash
-  docker run --rm -v "$(pwd)/Caddyfile:/etc/caddy/Caddyfile" caddy:latest \
-    caddy validate --config /etc/caddy/Caddyfile
-  ```
-- Nach erfolgreicher Validierung wird die Caddy-Konfiguration im `caddyfile`-Repo
-  deployed (Container `caddy` lädt die Config automatisch neu, sofern das Volume
-  gemountet ist).
+- `pnpm run deploy:split:dry-run` (aus dem Repo-Root) baut, staged und verifiziert alle
+  Bildgruppen ohne zu deployen; `verify-image-hosts.mjs` muss `0 missing` und `0 unknown host(s)`
+  melden.

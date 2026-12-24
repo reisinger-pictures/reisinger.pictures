@@ -11,7 +11,7 @@ const items = [
     pubDate: new Date("2024-02-28T00:00:00Z"),
     dateModified: new Date("2024-03-01T00:00:00Z"),
     categories: ["akt"],
-    image: { url: "https://images.reisinger.pictures/ab/hash_1200.webp", width: 1200, height: 800 }
+    image: { url: "https://a.images.reisinger.pictures/ab/hash_1200.webp", width: 1200, height: 800 }
   }
 ];
 
@@ -48,7 +48,7 @@ describe("buildJsonFeed", () => {
     expect(item.date_published).toBe("2024-02-28T00:00:00.000Z");
     expect(item.date_modified).toBe("2024-03-01T00:00:00.000Z");
     expect(item.tags).toEqual(["akt"]);
-    expect(item.image).toBe("https://images.reisinger.pictures/ab/hash_1200.webp");
+    expect(item.image).toBe("https://a.images.reisinger.pictures/ab/hash_1200.webp");
   });
 
   it("omits the image field when no image is available", () => {

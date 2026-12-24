@@ -2,7 +2,6 @@
 
 Static photography website of Florian Reisinger, built with Astro, Tailwind CSS v4 and DaisyUI.
 The website and the split image CDN are hosted on **Cloudflare Pages (Direct Upload)**.
-The VPS keeps `images.reisinger.pictures` as a fallback only.
 
 ## Repository layout
 
@@ -17,8 +16,6 @@ The VPS keeps `images.reisinger.pictures` as a fallback only.
 
 - Node.js 22+ (developed with Node 26)
 - pnpm 11 (`packageManager` in the root `package.json`)
-- GNU rsync (`brew install rsync`) and SSH access to `reisinger.pictures` only for
-  the optional fallback image-CDN sync (`pnpm run deploy:images`)
 - A Cloudflare account with access to the `reisinger.pictures` zone
 
 ## Development
@@ -70,7 +67,8 @@ pnpm run deploy          # from the repository root (or: pnpm --filter reisinger
 
 1. `pnpm run build` (full local build incl. image optimisation)
 2. stage `.imagedist/` into one hardlinked tree per image group and verify that
-   every image URL in `dist/` maps to a staged file
+   every image URL in `dist/` maps to a staged file (fails on missing files or
+   non-group image hosts)
 3. upload only the image groups whose file manifest changed (creating missing
    Pages projects) and record the manifest in `.imagecache/pages-hosts.json`
 4. `wrangler pages deploy dist --project-name reisinger-pictures --branch main`
@@ -83,7 +81,6 @@ Further commands:
 | `pnpm run deploy:split` | Alias for `deploy` (image groups first, then website) |
 | `pnpm run deploy:split:dry-run` | Build, stage and verify only; deploy nothing |
 | `pnpm run deploy:pages` | Upload the existing `dist/` to the main website without rebuilding or syncing images |
-| `pnpm run deploy:images` | Legacy fallback: rsync `.imagedist/` to the VPS copy at `images.reisinger.pictures` |
 
 Preview deployments are served under a per-deployment `*.pages.dev` URL. Image
 hashes are content-addressed, so previews reuse the same production image hosts.
@@ -95,19 +92,14 @@ hashes are content-addressed, so previews reuse the same production image hosts.
 - Custom domains: `reisinger.pictures`, `www.reisinger.pictures`, and
   `<x>.images.reisinger.pictures` per image group
 - DNS: apex `CNAME` (flattened) to `reisinger-pictures.pages.dev`, `www` `CNAME`
-  to the apex; the former apex `A`/`AAAA` records pointed at the VPS
+  to the apex
 - Redirects: `www` → apex (`301`, zone redirect rule), `/preise/friends` →
   `/preise/?tarif=flex&code=friend&friend=true` (`302`, `public/_redirects`)
 - HTTPS: Cloudflare edge certificate, Always Use HTTPS, HSTS
-- Headers mirroring the old host: `apps/reisinger.pictures/public/_headers`
-
-`images.reisinger.pictures` still points at the VPS as a fallback and is not
-used by current pages. Keep it untouched until the split Pages setup has proven
-stable; `sync-images.sh` (`pnpm run deploy:images`) is its legacy fallback sync
-path.
+- Headers: `apps/reisinger.pictures/public/_headers`
 
 ## Hosting notes
 
-The former nginx/Portainer website hosting and the rsync-based `dist/` deployment
-have been removed from the repository. The VPS keeps only the fallback
-`images.reisinger.pictures` copy synced by `sync-images.sh`.
+The former nginx/Portainer website hosting and the VPS image hosting and its
+rsync sync path have been removed from the repository. Website and images are
+served exclusively by Cloudflare Pages; there is no legacy-host fallback.

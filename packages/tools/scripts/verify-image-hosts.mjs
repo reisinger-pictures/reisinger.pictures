@@ -13,10 +13,9 @@ const configPath = process.argv[4] ?? "image-hosts.json";
 const hosts = loadImageHosts(configPath);
 
 const groupByHost = new Map([...hosts.groups.values()].map((group) => [group.host, group.name]));
-const urlRe = /https:\/\/([a-z0-9.-]+)\/([0-9a-f]{2})\/([A-Za-z0-9._-]+)/g;
+const urlRe = /https?:\/\/([a-z0-9.-]+)\/([0-9a-f]{2})\/([A-Za-z0-9._-]+)/g;
 
 let checked = 0;
-let sourceUrls = 0;
 const unknownHosts = new Set();
 const missing = new Map();
 
@@ -25,13 +24,9 @@ for (const file of listFiles(distDir)) {
   const text = readFileSync(join(distDir, ...file.split("/")), "utf8");
   for (const match of text.matchAll(urlRe)) {
     const [, host, prefix, name] = match;
-    if (host === hosts.sourceHost) {
-      sourceUrls += 1;
-      continue;
-    }
     const group = groupByHost.get(host);
     if (!group) {
-      if (/images\.reisinger\.pictures$/.test(host)) unknownHosts.add(host);
+      unknownHosts.add(host);
       continue;
     }
     checked += 1;
@@ -40,8 +35,8 @@ for (const file of listFiles(distDir)) {
   }
 }
 
-console.log(`verify-image-hosts: ${checked} mapped URLs checked, ${missing.size} missing, ${sourceUrls} still on ${hosts.sourceHost}`);
+console.log(`verify-image-hosts: ${checked} mapped URLs checked, ${missing.size} missing, ${unknownHosts.size} unknown host(s)`);
 if (unknownHosts.size > 0) console.log(`unknown image hosts: ${[...unknownHosts].join(", ")}`);
 for (const [url, file] of [...missing].slice(0, 20)) console.log(`MISSING ${url} (referenced by ${file})`);
 
-if (missing.size > 0 || sourceUrls > 0) process.exit(1);
+if (missing.size > 0 || unknownHosts.size > 0) process.exit(1);

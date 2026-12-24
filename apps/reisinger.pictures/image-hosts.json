@@ -1,5 +1,4 @@
 {
-  "sourceHost": "images.reisinger.pictures",
   "groups": {
     "0": { "prefixes": ["0"], "host": "0.images.reisinger.pictures", "project": "reisinger-images-0" },
     "1": { "prefixes": ["1"], "host": "1.images.reisinger.pictures", "project": "reisinger-images-1" },

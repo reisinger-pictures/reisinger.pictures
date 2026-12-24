@@ -3,11 +3,11 @@ import { mkdtempSync, mkdirSync, readFileSync, statSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { loadImageHosts, rewriteImageHosts, stageImageHosts } from "../scripts/image-hosts.mjs";
+import { loadImageHosts, stageImageHosts } from "../scripts/image-hosts.mjs";
 
 function writeConfig(dir, groups) {
   const path = join(dir, "image-hosts.json");
-  writeFileSync(path, JSON.stringify({ sourceHost: "images.example.com", groups }));
+  writeFileSync(path, JSON.stringify({ groups }));
   return path;
 }
 
@@ -23,29 +23,6 @@ test("resolve prefers a two-character prefix over its one-character group", () =
   assert.equal(hosts.resolve("a0")?.name, "a0");
   assert.equal(hosts.resolve("a1")?.name, "a");
   assert.equal(hosts.resolve("b0"), null);
-});
-
-test("rewriteImageHosts maps known prefixes and leaves everything else alone", () => {
-  const dir = mkdtempSync(join(tmpdir(), "image-hosts-"));
-  const hosts = loadImageHosts(
-    writeConfig(dir, {
-      a: { prefixes: ["a"], host: "a.images.example.com", project: "p-a" },
-      f: { prefixes: ["f"], host: "f.images.example.com", project: "p-f" }
-    })
-  );
-
-  const input = [
-    'src="https://images.example.com/ab/abcdef_256.webp"',
-    'srcset="https://images.example.com/f1/123456_640.avif 640w"',
-    'src="https://images.example.com/zz/unknown_256.webp"',
-    'src="https://other.example.com/ab/abcdef_256.webp"'
-  ].join("\n");
-  const output = rewriteImageHosts(input, hosts);
-
-  assert.match(output, /https:\/\/a\.images\.example\.com\/ab\/abcdef_256\.webp/);
-  assert.match(output, /https:\/\/f\.images\.example\.com\/f1\/123456_640\.avif/);
-  assert.match(output, /https:\/\/images\.example\.com\/zz\/unknown_256\.webp/);
-  assert.match(output, /https:\/\/other\.example\.com\/ab\/abcdef_256\.webp/);
 });
 
 test("stageImageHosts hardlinks groups and reports only changed groups", () => {
@@ -82,4 +59,21 @@ test("stageImageHosts hardlinks groups and reports only changed groups", () => {
   writeFileSync(join(source, "a1", "four.webp"), "new");
   const third = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts, headers: "/*\n" });
   assert.deepEqual(third.changed, ["a"]);
+});
+
+test("stageImageHosts rejects hash prefixes without a group", () => {
+  const dir = mkdtempSync(join(tmpdir(), "image-stage-"));
+  const source = join(dir, ".imagedist");
+  mkdirSync(join(source, "c1"), { recursive: true });
+  writeFileSync(join(source, "c1", "one.webp"), "content");
+  const hosts = loadImageHosts(
+    writeConfig(dir, {
+      a: { prefixes: ["a"], host: "a.images.example.com", project: "p-a" }
+    })
+  );
+
+  assert.throws(
+    () => stageImageHosts({ sourceDir: source, outDir: join(dir, ".pagesdist"), statePath: join(dir, "state.json"), hosts, headers: "/*\n" }),
+    /no image host group for prefix c1/
+  );
 });

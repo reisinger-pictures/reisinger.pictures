@@ -27,9 +27,6 @@ done
 echo "== Build (local, incl. image optimization) =="
 pnpm run build
 
-echo "== Rewrite image URLs to group hosts =="
-node ../../packages/tools/scripts/rewrite-image-hosts.mjs
-
 echo "== Stage image groups =="
 node ../../packages/tools/scripts/stage-image-hosts.mjs
 

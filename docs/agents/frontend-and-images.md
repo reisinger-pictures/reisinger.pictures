@@ -11,7 +11,7 @@ App-relative paths below are relative to `apps/reisinger.pictures/`.
   It delegates the `<picture>`/srcset pipeline to `CdnImage` from
   `@all-the.rest/astro-image-cdn` — no own srcset pipeline in the project.
   Widths, formats, quality and efforts come exclusively from
-  `image-cdn-options.json` (see `../../rules/03-image-cdn-caddy.md`).
+  `image-cdn-options.json` (see `../../rules/03-image-cdn.md`).
 - `resolveCdnImage()` remains the single-URL WebP path for consumers without
   `<picture>`.
 - `getImage` in `src/images/slug-map.ts` is the dev-only import loader.

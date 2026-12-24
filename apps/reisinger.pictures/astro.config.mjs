@@ -14,10 +14,19 @@ import containerSizesPlugin from "./vite-plugin-container-sizes.mjs";
 // Single source of truth for the image pipeline: the prebuild script
 // (packages/tools/scripts/process-images.mjs) reads the same file, so the
 // fingerprints written to .imagedist cannot drift from the integration's.
+const SITE_URL = "https://reisinger.pictures";
 const { dangerouslyProcessSVG, ...astroImageCdnOptions } = imageCdnOptions;
+const imageCdnBaseUrl = process.env.PUBLIC_IMAGE_CDN_URL || SITE_URL;
 
-const PRODUCTION_IMAGE_CDN_URL = "https://images.reisinger.pictures";
-const imageCdnBaseUrl = process.env.PUBLIC_IMAGE_CDN_URL || PRODUCTION_IMAGE_CDN_URL;
+const imageHostGroups = Object.values(imageHosts.groups);
+const missingHashPrefixes = Array.from(
+  { length: 256 },
+  (_, index) => index.toString(16).padStart(2, "0")
+).filter(prefix => !imageHostGroups.some(group => group.prefixes.some(groupPrefix => prefix.startsWith(groupPrefix))));
+
+if (missingHashPrefixes.length > 0) {
+  throw new Error(`image-hosts.json has no host group for hash prefixes: ${missingHashPrefixes.join(", ")}`);
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -34,7 +43,7 @@ export default defineConfig({
     "/privat/preise": "/preise",
     "/tfp/resident-model": "/tfp/"
   },
-  site: "https://reisinger.pictures",
+  site: SITE_URL,
   cacheDir: "./.cache",
   devToolbar: {
     enabled: false
@@ -66,11 +75,12 @@ export default defineConfig({
     baseUrl: imageCdnBaseUrl,
     // Split image hosting: image-hosts.json maps each hash prefix to its CDN
     // host and is shared with the deploy scripts (packages/tools/scripts).
-    // Longest prefix wins; the baseUrl above stays the fallback. An explicit
-    // PUBLIC_IMAGE_CDN_URL override (preview/staging) disables the groups.
-    ...(imageCdnBaseUrl === PRODUCTION_IMAGE_CDN_URL
+    // Every two-character hash prefix is covered, so generated variants never
+    // use the required baseUrl above. An explicit PUBLIC_IMAGE_CDN_URL
+    // override (preview/staging) serves everything from that one base URL.
+    ...(imageCdnBaseUrl === SITE_URL
       ? {
-          baseUrlGroups: Object.values(imageHosts.groups).map(({ prefixes, host }) => ({
+          baseUrlGroups: imageHostGroups.map(({ prefixes, host }) => ({
             prefixes,
             baseUrl: `https://${host}`
           }))
