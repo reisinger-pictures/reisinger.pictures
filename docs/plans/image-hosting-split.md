@@ -1,6 +1,6 @@
 # Image hosting split across Cloudflare Pages projects
 
-**Status:** In Arbeit (prepared and verified as a dry run, not cut over)
+**Status:** Done (2026-12-23 deployed; default `pnpm run deploy` switched 2026-12-24)
 
 Goal: move `images.reisinger.pictures` off the VPS onto Cloudflare Pages without
 exceeding the Pages Free limits. The website (`reisinger.pictures`) already runs
@@ -8,8 +8,8 @@ on Pages.
 
 Implementation: `image-hosts.json`, `packages/tools/scripts/image-hosts.mjs`,
 `rewrite-image-hosts.mjs`, `stage-image-hosts.mjs`, `verify-image-hosts.mjs` and
-`apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy:split`,
-`pnpm run deploy:split:dry-run`). Custom domains per group are a one-time setup
+`apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`,
+`pnpm run deploy:preview`, `pnpm run deploy:split:dry-run`). Custom domains per group are a one-time setup
 at cutover.
 
 ## Current numbers (2026-12-23)
@@ -78,16 +78,16 @@ number of projects. Start with **16 groups keyed by the first hex nibble**
 later move to a new group when a project approaches 16,000 files - a two-phase
 change (deploy the new group, deploy the new HTML, then prune the old files).
 
-The URL rewrite is a deterministic post-build step over text output
-(`https://images.reisinger.pictures/<2hex>/<hash>_<w>.avif` ->
-`https://avif.images.reisinger.pictures/<2hex>/<hash>_<w>.avif`, same for WebP),
-so the Astro components and the image CDN library stay unchanged.
+The URL resolution is at the source: `@all-the.rest/astro-image-cdn` 0.6.0
+receives the group map as `baseUrlGroups` from `astro.config.mjs`, and
+`src/images/image-config.ts` resolves the same map for single-URL consumers
+(`https://<x>.images.reisinger.pictures/<2hex>/<file>`). `rewrite-image-hosts.mjs`
+remains as an idempotent fallback over built output.
 
-When a group approaches ~16,000 files, add a second key for that format
-(`avif-a`, `avif-b`, ...) and split by first hex nibble. The mapping table makes
-that an append-only, two-phase change: deploy the new group first, then the new
-HTML, then remove old files. Format split first is cheaper to operate than 16
-prefix subdomains, and it scales into the same table.
+When a group approaches ~16,000 files, split it by a second hex nibble: add
+two-character prefix entries (for example `a0`, `a1`, ...) for that group in
+the mapping table. That is an append-only, two-phase change: deploy the new
+group first, then the new HTML, then remove old files.
 
 ## Implementation
 
@@ -100,33 +100,37 @@ prefix subdomains, and it scales into the same table.
    per-group `_headers` (immutable caching) and a change manifest.
 5. `verify-image-hosts.mjs` - every mapped URL in `dist` must exist in its group
    tree; fails if any URL still points at the old host.
-6. `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy:split`,
-   `--dry-run` for the prepared path) - build -> rewrite -> stage -> verify ->
-   deploy changed groups (creating missing Pages projects) -> deploy the website
-   -> save the group state to `.imagecache/pages-hosts.json`.
+6. `apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`;
+   `--preview` for website preview, `--dry-run` for the prepared path) - build ->
+   rewrite -> stage -> verify -> deploy changed groups (creating missing Pages
+   projects) -> save `.imagecache/pages-hosts.json` -> deploy the website.
 7. The library `@all-the.rest/astro-image-cdn` (0.6.0) resolves `baseUrlGroups`
    itself, so `astro.config.mjs` can emit group hosts directly.
 
 Verified dry run (2026-12-23): 302 pages built, 95,332 image URLs mapped to the
 16 groups, 0 missing, 0 left on the old host, ~2,000 files per group.
 
-## Cutover checklist (one-time, not executed yet)
+## Cutover (done, 2026-12-23)
 
-1. `pnpm run deploy:split` (creates `reisinger-images-0` ... `reisinger-images-f`
-   and deploys all 16 groups, then the website).
-2. Add a custom domain per group (`<x>.images.reisinger.pictures`) in each Pages
-   project (dashboard; Wrangler 4.176 has no `pages domain` command). Cloudflare
-   creates the proxied CNAME automatically because the zone is in the account.
-3. Verify HTTPS and one image URL per host, then confirm the website HTML.
-4. Keep `images.reisinger.pictures` -> VPS untouched until step 3 is stable.
+1. On 2026-12-23 the split script created `reisinger-images-0` ... `reisinger-images-f`,
+   deployed all 16 groups, then the website. On 2026-12-24 `pnpm run deploy` (and
+   `deploy:preview`) was pointed at `apps/reisinger.pictures/scripts/deploy-pages.sh`;
+   `.imagecache/pages-hosts.json` holds the local group state (if lost, the next deploy
+   re-uploads all groups).
+2. Custom domains `0.images.reisinger.pictures` ... `f.images.reisinger.pictures` are
+   attached to the 16 projects (one-time dashboard/API setup).
+3. HTTPS and one image per host verified (200, `image/avif` or `image/webp`,
+   `public, max-age=31536000, immutable`); built pages reference the group hosts.
+4. `images.reisinger.pictures` stays on the VPS untouched as fallback and is still
+   reachable via the legacy `sync-images.sh` (`pnpm run deploy:images`).
 
-Rollback: redeploy the previous `dist` (old absolute URLs still point at
-`images.reisinger.pictures`), which keeps the VPS path working unchanged.
+Rollback: redeploy the previous `dist`. `images.reisinger.pictures` remains on the VPS
+unchanged; old content-hashed image URLs remain valid as long as they are part of the
+deployed group snapshot.
 
-## Open decisions
+## Settled decisions
 
-- Format split (2 groups) vs. 4 hash-range groups from the start.
-- Whether the AVIF/WebP hostnames should be `avif.`/`webp.` or neutral
-  (`img1.`/`img2.`).
-- Whether Pages image projects should be production-only (no previews) to save
-  deployments.
+- 16 hash-prefix groups (`0`-`f`), not format split; ~2,000 files per project.
+- Image group projects are production-only; website preview deploys reuse the same
+  content-addressed hosts.
+- Deploy only changed groups using git-ignored `.imagecache/pages-hosts.json`.

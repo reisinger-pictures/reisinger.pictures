@@ -1,7 +1,8 @@
 # Simple Collection as editorial page basis
 
-**Status: implemented locally for owner review (2026-12-24); no production deployment.** The
-former `privateAreas`/`sportAreas` templates were replaced by individually composed MDX pages in
+**Status:** implemented and approved for production (2026-12-24); production deploy uses
+`pnpm run deploy` (split Pages pipeline). The former `privateAreas`/`sportAreas` templates were
+replaced by individually composed MDX pages in
 `simple`; all 18 `/shootings/**` URLs, titles, canonicals, breadcrumbs and structured data are
 unchanged. See `UMBAU-TODO.local.md` (git-ignored) for the working checklist.
 

@@ -1,10 +1,16 @@
 # Regel 03 – Bild-CDN (images.reisinger.pictures) & Caddy-Konfiguration
 
 ## Kontext
-Bilder werden im Astro-Build nach `.imagedist/` geschrieben und via `rsync` (siehe
-`apps/reisinger.pictures/sync-images.sh`) auf den Remote `vps.reisinger.pictures` (Server-Pfad
-`/srv/websites/images.reisinger.pictures`) hochgeladen. Ausgeliefert werden sie über
-Caddy (Subdomain `images.reisinger.pictures`) – kein nginx-Container mehr.
+Bilder werden im Astro-Build nach `.imagedist/` geschrieben. Im Normalfall werden sie über
+16 hash-präfix-getrennte Cloudflare-Pages-Projekte ausgeliefert: `image-hosts.json` ordnet jeden
+Zwei-Zeichen-Präfix einer Gruppe (`<x>.images.reisinger.pictures`, Projekt `reisinger-images-<x>`)
+zu; `astro.config.mjs` gibt die Gruppen via `baseUrlGroups` an `@all-the.rest/astro-image-cdn`,
+`src/images/image-config.ts` löst sie für `resolveCdnImage()` auf. Deployment über
+`apps/reisinger.pictures/scripts/deploy-pages.sh` (`pnpm run deploy`): geänderte Bildgruppen vor
+der Website, lokaler Zustand `.imagecache/pages-hosts.json`. Der VPS (`vps.reisinger.pictures`,
+`images.reisinger.pictures`) bleibt als Fallback bestehen und wird nur noch über das Legacy-Skript
+`apps/reisinger.pictures/sync-images.sh` (`pnpm run deploy:images`) aktualisiert; die
+Caddy-Konfiguration dort bleibt für diesen Fallback erhalten.
 
 ## Gelungsregeln
 - **Formate & Qualität:** `image-cdn-options.json` erzeugt pro Breite **AVIF zuerst
@@ -51,7 +57,12 @@ Die Bild-Pipeline unterstützt seit 2026-08 auch SVG-Quellen (z. B. Vereins-Logo
 - **Scope:** `sources: ["src"]` lässt die Library **alle** Bilder unter `src/` verarbeiten, nicht nur die mit Slug-Sidecar (aktuell 7 Bilder ohne Sidecar in einem Event-Ordner). Sie stehen im Manifest und werden deshalb von Prune und Deployment mitgenommen; wer das nicht will, muss sie aus `src/` entfernen oder die Library-Scope-Frage dort lösen.
 - **Variant validation:** A variant is reused only when the library's recorded size/mtime (or, on mismatch, its digest) still matches; corrupt outputs are encoded again.
 - **Cleanup:** Image and CDN handling belongs entirely to the library. `packages/tools/scripts/prune-images.mjs` is a thin wrapper around `pruneImages()` (@all-the.rest/astro-image-cdn ≥ 0.4.1): it reads the shared options, validates manifest and referenced files, removes unreferenced variants and a leftover legacy `.imagedist/manifest.json` under the library's writer lock, and reports counts/bytes. Dry run from the app directory: `node ../../packages/tools/scripts/prune-images.mjs --dry-run` (it still creates missing output/cache directories and takes the writer lock).
-- **Deploy ordering:** `apps/reisinger.pictures/sync-images.sh` uploads image files without deleting old hashes before the Pages deployment, then mirrors `.imagedist` with `--delete`. This keeps old page URLs available during the CDN/site cutover.
+- **Deploy ordering:** `apps/reisinger.pictures/scripts/deploy-pages.sh` staged `.imagedist/` in
+  Hardlink-Bäume pro Gruppe, prüft jede Bild-URL in `dist/` gegen die Staging-Dateien, deployt
+  geänderte Gruppen (kompletter Snapshot mit `immutable`-`_headers`) und speichert den
+  Gruppen-Zustand in `.imagecache/pages-hosts.json`, bevor die Website deployed wird. Der
+  VPS-Fallback (`sync-images.sh`: erst Upload ohne Löschen, dann `--delete`-Mirror) bleibt ein
+  getrennter manueller Fallback-Lauf.
 
 ## Deployment / Validierung
 - Validierung der Caddyfile vor jedem Reload mit einem temporären Container:

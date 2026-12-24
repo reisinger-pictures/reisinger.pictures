@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# deploy-pages.sh - split deploy: image groups first, then the website
+# deploy-pages.sh - Cloudflare Pages deploy: image groups first, then the site
 # =============================================================================
 # Usage (from apps/reisinger.pictures or via pnpm):
-#   ./scripts/deploy-pages.sh            build, stage and deploy
+#   ./scripts/deploy-pages.sh            build, stage, deploy changed image groups + website (main)
+#   ./scripts/deploy-pages.sh --preview  same image sync, then website on the preview branch
 #   ./scripts/deploy-pages.sh --dry-run  build and stage, deploy nothing
 #
 # Every image group is a separate Cloudflare Pages project with its own
@@ -14,7 +15,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DRY_RUN=0
-[[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
+WEBSITE_BRANCH="main"
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=1 ;;
+    --preview) WEBSITE_BRANCH="preview" ;;
+    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+  esac
+done
 
 echo "== Build (local, incl. image optimization) =="
 pnpm run build
@@ -31,7 +39,7 @@ node ../../packages/tools/scripts/verify-image-hosts.mjs
 CHANGED="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(".pagesdist/changed.json","utf8")).join(" "))')"
 
 if [[ "$DRY_RUN" == "1" ]]; then
-  echo "== Dry run: would deploy image groups: ${CHANGED:-none} and then the website =="
+  echo "== Dry run: would deploy image groups: ${CHANGED:-none} and then the website ($WEBSITE_BRANCH) =="
   exit 0
 fi
 
@@ -48,9 +56,10 @@ for GROUP in $CHANGED; do
   "${WRANGLER[@]}" pages deploy ".pagesdist/$GROUP" --project-name "$PROJECT" --branch main --commit-dirty=true
 done
 
-echo "== Deploy website =="
-"${WRANGLER[@]}" pages deploy dist --project-name reisinger-pictures --branch main --commit-dirty=true
-
+echo "== Save image group state =="
 mkdir -p .imagecache
 cp .pagesdist/manifest.json .imagecache/pages-hosts.json
+
+echo "== Deploy website ($WEBSITE_BRANCH) =="
+"${WRANGLER[@]}" pages deploy dist --project-name reisinger-pictures --branch "$WEBSITE_BRANCH" --commit-dirty=true
 echo "== Done. Group state saved to .imagecache/pages-hosts.json =="

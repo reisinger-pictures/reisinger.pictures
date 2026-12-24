@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# sync-images.sh — upload the image CDN (images.reisinger.pictures)
+# sync-images.sh — legacy fallback sync for images.reisinger.pictures on the VPS
 # =============================================================================
-#
-# The website is deployed to Cloudflare Pages (`pnpm run deploy`). The image CDN
-# still lives on the VPS, so image variants are synced separately here.
+# Normal deploys use scripts/deploy-pages.sh (`pnpm run deploy`), which serves
+# images from the split Cloudflare Pages hosts. This script only keeps the VPS
+# copy of images.reisinger.pictures in sync as a fallback.
 #
 # Usage:
 #   ./sync-images.sh               upload new variants, then prune

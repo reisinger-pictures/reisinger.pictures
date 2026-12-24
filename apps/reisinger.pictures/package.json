@@ -17,9 +17,9 @@
     "test:tear": "vitest run tear",
     "test:e2e": "pnpm run build && playwright test",
     "test:e2e:install": "playwright install chromium",
-    "deploy": "pnpm run build && ./sync-images.sh upload && pnpm run deploy:pages && ./sync-images.sh prune",
+    "deploy": "./scripts/deploy-pages.sh",
     "deploy:pages": "wrangler pages deploy dist --project-name reisinger-pictures --branch main",
-    "deploy:preview": "pnpm run build && wrangler pages deploy dist --project-name reisinger-pictures --branch preview",
+    "deploy:preview": "./scripts/deploy-pages.sh --preview",
     "deploy:images": "./sync-images.sh",
     "deploy:split": "./scripts/deploy-pages.sh",
     "deploy:split:dry-run": "./scripts/deploy-pages.sh --dry-run"
