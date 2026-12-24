@@ -35,7 +35,7 @@ The answer is a Markdown paragraph.
 Answers are content and are rendered through `renderFaqAnswer`
 (`src/data/faq.ts`). Exactly three constructs are allowed:
 
-- price tokens `{{price:standard:richtwert}}` / `{{price:flex:ab}}`
+- price tokens `{{price:standard:richtwert}}` / `{{price:standard:personal-branding}}` / `{{price:flex:ab}}`
   (`rules/19-price-display.md`) — unknown tokens fail the build;
 - Markdown links `[label](/path/)` or `[label](https://…)`; relative targets
   are internal, other schemes stay text;

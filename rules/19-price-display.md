@@ -29,6 +29,7 @@ FAQ answers are plain Markdown strings in the `faqs` content collection
 | Token | Amount |
 | --- | --- |
 | `{{price:standard:richtwert}}` | Standard example (1 h / 15 images / outdoor) |
+| `{{price:standard:personal-branding}}` | Personal Branding example (2 h / 15 images / outdoor) |
 | `{{price:flex:ab}}` | Flex entry price (website only) |
 
 `renderFaqAnswer` / `faqAnswerText` in `src/data/faq.ts` resolve them through
@@ -115,11 +116,11 @@ every build; this guard closes the loop on the rendered output:
 
 - outside `/preise/` and `/preise/friends/`, every euro amount in visible text
   must equal a `calculateStandardPrice` example amount (1 h / 15 images /
-  outdoor; 1 h / 1 image / outdoor) or `basePrice` (the `/tfp/` expense cap,
+  outdoor; 2 h / 15 images / outdoor) or `basePrice` (the `/tfp/` expense cap,
   also portal-derived). A stale Flex starter price or any other literal fails;
-- the pages carrying the Standard examples (`/`, `/akt/ablauf/`,
-  `/personal-branding/`, all `/shootings/*`, `/eventfotografie/`) must actually
-  contain the currently derived amount, so a portal price change cannot ship
-  stale HTML.
+- the pages carrying the Standard examples (`/`, `/akt/ablauf/`, all
+  `/shootings/*`) must contain the 1 h example, and `/personal-branding/` must
+  contain the 2 h example, so a portal price change cannot ship stale HTML.
+  `/eventfotografie/` is individually quoted and shows no amount.
 
 Unit tests: `node --test packages/tools/tests/check-standard-prices.test.mjs`.

@@ -25,6 +25,26 @@ export function standardExamplePrice(): string {
   return formatExactPrice(calculateStandardPrice(standardExample).finalPrice);
 }
 
+/** Personal Branding is scoped to 2 hours including the pre-shoot briefing. */
+export const personalBrandingExample = {
+  hours: 2,
+  images: 15,
+  location: "outdoor"
+} as const;
+
+/** Formatted Standard price for the 2 h / 15 images / outdoor branding example. */
+export function personalBrandingExamplePrice(): string {
+  return formatExactPrice(calculateStandardPrice(personalBrandingExample).finalPrice);
+}
+
+/** Explicit 2 h Standard calculator link (other params match the published example). */
+export const personalBrandingExampleHref = `/preise/?${new URLSearchParams({
+  tarif: "standard",
+  h: String(personalBrandingExample.hours),
+  img: String(personalBrandingExample.images),
+  location: personalBrandingExample.location
+})}`;
+
 export const flexEntry = {
   type: "portrait",
   setup: "outdoor",

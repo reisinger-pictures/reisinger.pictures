@@ -135,14 +135,6 @@ const testimonialSummary = defineCollection({
   })
 });
 
-const dsb = defineCollection({
-  loader: file("src/content/dsb.json"),
-  schema: z.object({
-    validFrom: z.coerce.date(),
-    filename: z.string()
-  })
-});
-
 const categories = defineCollection({
   loader: file("src/content/categories.json"),
   schema: z.object({
@@ -164,7 +156,6 @@ const tfp = defineCollection({
 export const collections = {
   nudityLevels,
   categories,
-  dsb,
   faqs,
   portfolio,
   portfolioOverviews,

@@ -1,7 +1,13 @@
 import { formatExactPrice } from "@reisinger/shared/utils";
 import { calculateFlexPrice, calculateStandardPrice, type FlexPriceInput } from "@reisinger/shared/utils/pricing";
 
-import { flexEntry, flexEntryPrice, standardExample, standardExamplePrice } from "./homepage";
+import {
+  flexEntry,
+  flexEntryPrice,
+  personalBrandingExamplePrice,
+  standardExample,
+  standardExamplePrice
+} from "./homepage";
 
 /**
  * Display layer for prices that appear in editorial copy and FAQ answers.
@@ -43,6 +49,7 @@ export function formatFlexPrice(
  */
 export const priceTokenResolvers: Record<string, () => string> = {
   "price:standard:richtwert": standardExamplePrice,
+  "price:standard:personal-branding": personalBrandingExamplePrice,
   "price:flex:ab": flexEntryPrice
 };
 

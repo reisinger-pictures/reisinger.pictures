@@ -159,7 +159,7 @@ export async function extractLocsFromSitemap(sitemapPath) {
 
 // Subdomains nicht im SSG-Build (z.B. eigenständige Dienste)
 const siteHost = new URL(config.site).host;
-const excludedHosts = ["portal.reisinger.pictures", "buy.reisinger.pictures"];
+const excludedHosts = ["portal.reisinger.pictures"];
 
 const knownUrlsPromise = extractLocsFromSitemap(resolve(process.cwd(), "dist/sitemap-0.xml")).catch(() => []);
 const crossRefLinksPromise = extractAllLinksRecursivelyWithJSDOM(resolve(process.cwd(), "dist"), config.site);
@@ -191,7 +191,6 @@ missingUrls = removeIf(missingUrls, link => link.protocol.includes("mailto") && 
 missingUrls = removeIf(missingUrls, link => link.protocol === "tel:");
 missingUrls = removeIf(missingUrls, link => link.protocol.includes("https") && !link.host.includes("reisinger.pictures"));
 missingUrls = removeIf(missingUrls, link => excludedHosts.includes(link.host) || (link.host.includes("reisinger.pictures") && link.host !== siteHost));
-missingUrls = removeIf(missingUrls, link => link.pathname.endsWith(".pdf") && (["agb", "dsb"].some(prefix => link.pathname.includes(prefix))));
 // 404 pages are output as flat 404.html (not /404/index.html) and are noindex,
 // so their self-referential internal links resolve to /404.html which is never in the sitemap.
 missingUrls = removeIf(missingUrls, link => link.pathname.endsWith("/404.html"));

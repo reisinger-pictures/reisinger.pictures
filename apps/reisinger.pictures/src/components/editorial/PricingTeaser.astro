@@ -2,19 +2,27 @@
 import ContactCTA from "@reisinger/shared/components/ContactCTA.astro";
 import type { ContactFormPrefill } from "@reisinger/shared/utils";
 
+import { personalBrandingExample, personalBrandingExampleHref, standardExampleHref } from "../../data/homepage";
 import Price from "../../solid/Price";
 
 interface Props {
   subjectPrefix?: ContactFormPrefill["subject_prefix"];
   text?: string;
   class?: string;
+  /** Genre-scoped 2 h example; all other pages keep the 1 h Standard example. */
+  example?: "standard" | "personal-branding";
 }
 
 const {
   subjectPrefix,
   text = "Shooting anfragen",
-  class: className
+  class: className,
+  example = "standard"
 } = Astro.props;
+
+const isBranding = example === "personal-branding";
+const exampleHref = isBranding ? personalBrandingExampleHref : standardExampleHref;
+const exampleLabel = isBranding ? "Umfang anpassen" : "Alle Tarife ansehen";
 ---
 
 <section class:list={["not-prose mt-16 border-t border-base-200 pt-10", className]} aria-labelledby="pricing-teaser-heading">
@@ -23,13 +31,18 @@ const {
     Ein Rahmen, der zu deinem Projekt passt
   </h2>
   <p class="m-0 max-w-prose leading-relaxed text-base-content/85">
-    Richtwert: <Price hours={1} images={15} location="outdoor" /> für eine Stunde und 15 bearbeitete Bilder (Outdoor).
-    Alle Preise sind Richtwerte –
-    den genauen Preis berechnest du im <a href="/preise/" class="link link-primary">Konfigurator</a>.
-    Linz, Wien oder outdoor – den Ort klären wir gemeinsam.
+    {isBranding ? (
+      <>Zwei Stunden draußen, 15 bearbeitete Bilder: rund <Price {...personalBrandingExample} /> im Standardtarif.
+      Linz, Wien oder outdoor – den Ort klären wir gemeinsam.</>
+    ) : (
+      <>Richtwert: <Price hours={1} images={15} location="outdoor" /> für eine Stunde und 15 bearbeitete Bilder (Outdoor).
+      Alle Preise sind Richtwerte –
+      den genauen Preis berechnest du im <a href="/preise/" class="link link-primary">Konfigurator</a>.
+      Linz, Wien oder outdoor – den Ort klären wir gemeinsam.</>
+    )}
   </p>
   <div class="mt-6 flex flex-wrap items-center gap-4">
     <ContactCTA design="primary" text={text} subjectPrefix={subjectPrefix} />
-    <a href="/preise/" class="btn btn-ghost">Alle Tarife ansehen</a>
+    <a href={exampleHref} class="btn btn-ghost">{exampleLabel}</a>
   </div>
 </section>

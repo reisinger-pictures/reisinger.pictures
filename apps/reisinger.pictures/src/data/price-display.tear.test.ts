@@ -7,9 +7,13 @@ import { sortFaqEntries } from "./faq";
 import { formatFlexPrice, formatStandardPrice, resolvePriceTokens } from "./price-display";
 
 // Whole-contract properties for the editorial price-display layer. Tokens are
-// the two documented resolvers; amounts come from the central pricing module.
+// the documented resolvers; amounts come from the central pricing module.
 
-const KNOWN_TOKENS = ["price:standard:richtwert", "price:flex:ab"] as const;
+const KNOWN_TOKENS = [
+  "price:standard:richtwert",
+  "price:standard:personal-branding",
+  "price:flex:ab"
+] as const;
 
 propTest(
   "resolvePriceTokens: text without {{ is returned unchanged",

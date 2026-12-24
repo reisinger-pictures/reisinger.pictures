@@ -44,19 +44,21 @@ const REQUIRED_PORTAL_FIELDS = [
 /** Public Standard examples rendered on static pages, from `src/data/homepage.ts`. */
 const PUBLIC_STANDARD_EXAMPLES = [
   { hours: 1, images: 15, location: "outdoor" },
-  { hours: 1, images: 1, location: "outdoor" }
+  { hours: 2, images: 15, location: "outdoor" }
 ];
 
 /** Pages that must show the primary Standard example (1 h / 15 images / outdoor). */
 const PRIMARY_STANDARD_PAGES = [
   "/",
   "/akt/ablauf/",
-  "/personal-branding/",
   "/shootings/akt/",
   "/shootings/beauty/",
   "/shootings/couples/",
   "/shootings/sport/"
 ];
+
+/** Personal Branding uses the 2 h / 15 images / outdoor Standard example. */
+const PERSONAL_BRANDING_STANDARD_PAGES = ["/personal-branding/"];
 
 /** Pages where the calculator may display Flex and arbitrary computed amounts. */
 const CALCULATOR_ROUTES = new Set(["/preise", "/preise/", "/preise/friends", "/preise/friends/"]);
@@ -131,9 +133,11 @@ export async function checkStandardPrices(distDir = DEFAULT_DIST, { log = () => 
       issues.push(`${route}: missing portal-derived Standard example amount "${primary} €".`);
     }
   }
-  const eventAmounts = amountsByRoute.get("/eventfotografie/") ?? [];
-  if (!eventAmounts.includes(standardAmounts[1])) {
-    issues.push(`/eventfotografie/: missing portal-derived Standard example amount "${standardAmounts[1]} €".`);
+  const branding = standardAmounts[1];
+  for (const route of PERSONAL_BRANDING_STANDARD_PAGES) {
+    if (!(amountsByRoute.get(route) ?? []).includes(branding)) {
+      issues.push(`${route}: missing portal-derived 2 h Standard example amount "${branding} €".`);
+    }
   }
 
   log(`Portal-derived Standard amounts: ${[...new Set(standardAmounts)].join(" €, ")} € (Flex: ${flexBase} €)`);

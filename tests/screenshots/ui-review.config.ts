@@ -186,7 +186,7 @@ export const uiReviewConfig: UiReviewConfig = {
       name: "dsb",
       path: "/dsb/",
       states: ["filled"],
-      note: "simple-Seite /dsb/ (Datenschutzbestimmungen mit eingebettetem PDF) — statisch, kein sinnvoller Empty-State.",
+      note: "simple-Seite /dsb/ (Datenschutzerklärung als HTML-Textfassung, Stand 24.12.2026) — statisch, kein sinnvoller Empty-State.",
       expectedTitle: "Datenschutzbestimmungen (DSB)",
     },
     {
