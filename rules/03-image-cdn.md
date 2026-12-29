@@ -58,8 +58,8 @@ Die Bild-Pipeline unterstützt seit 2026-08 auch SVG-Quellen (z. B. Vereins-Logo
 - **Variant validation:** A variant is reused only when the library's recorded size/mtime (or, on mismatch, its digest) still matches; corrupt outputs are encoded again.
 - **Cleanup:** Image and CDN handling belongs entirely to the library. `packages/tools/scripts/prune-images.mjs` is a thin wrapper around `pruneImages()` (@all-the.rest/astro-image-cdn ≥ 0.4.1): it reads the shared options, validates manifest and referenced files, removes unreferenced variants and a leftover legacy `.imagedist/manifest.json` under the library's writer lock, and reports counts/bytes. Dry run from the app directory: `node ../../packages/tools/scripts/prune-images.mjs --dry-run` (it still creates missing output/cache directories and takes the writer lock).
 - **Deploy ordering:** `apps/reisinger.pictures/scripts/deploy-pages.sh` staged `.imagedist/` in
-  Hardlink-Bäume pro Gruppe, prüft jede Bild-URL in `dist/` gegen die Staging-Dateien und
-  fails on missing files or non-group hosts, deployt geänderte Gruppen (kompletter Snapshot
+  Hardlink-Bäume pro Gruppe, prüft jede Gruppen-Bild-URL bzw. URL mit CDN-Variantendateiname (`<SHA256>_<width>.<format>`) in `dist/` gegen die Staging-Dateien (normale externe Links bleiben unberücksichtigt) und
+  fails on missing files or non-group hosts, deployt geänderte Gruppen (Fingerprint aus Variantenpfaden, `_headers`, Host und Projekt; komplette Snapshots
   mit `immutable`-`_headers`) und speichert den Gruppen-Zustand in
   `.imagecache/pages-hosts.json`, bevor die Website deployed wird.
 
