@@ -26,15 +26,15 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.1.6",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.5",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/solid-js": "^7.1.6",
     "@tailwindcss/cli": "^4.3.5",
     "astro": "^7.4.12",
     "dayjs": "^1.11.23",
     "js-yaml": "5.4.2",
     "photoswipe": "^5.4.4",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "solid-js": "^1.9.19"
   },
   "devDependencies": {
