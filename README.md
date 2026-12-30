@@ -69,7 +69,7 @@ pnpm run deploy          # from the repository root (or: pnpm --filter reisinger
 2. stage `.imagedist/` into one hardlinked tree per image group and verify that
    every image URL in `dist/` maps to a staged file (fails on missing files or
    non-group image hosts)
-3. upload only the image groups whose file manifest changed (creating missing
+3. upload only the image groups whose deployment fingerprint changed (creating missing
    Pages projects) and record the manifest in `.imagecache/pages-hosts.json`
 4. `wrangler pages deploy dist --project-name reisinger-pictures --branch main`
 
@@ -77,13 +77,13 @@ Further commands:
 
 | Command | Action |
 | --- | --- |
-| `pnpm run deploy:preview` | Build + sync changed image groups + website preview deployment (`--branch preview`); Wrangler prints its preview URL |
+| `pnpm run deploy:preview` | Build + verify; publish website preview only if the image groups are unchanged from the last successful image upload; otherwise fail before upload |
 | `pnpm run deploy:split` | Alias for `deploy` (image groups first, then website) |
 | `pnpm run deploy:split:dry-run` | Build, stage and verify only; deploy nothing |
 | `pnpm run deploy:pages` | Upload the existing `dist/` to the main website without rebuilding or syncing images |
 
 Preview deployments are served under a per-deployment `*.pages.dev` URL. Image
-hashes are content-addressed, so previews reuse the same production image hosts.
+hashes are content-addressed, so previews reuse the same production image hosts. The preview command never publishes to those hosts or updates image publication state. Previewing a changed image generation requires a separately configured preview CDN; a missing or changed local group state blocks preview publication.
 
 ## Cloudflare configuration
 

@@ -45,6 +45,8 @@ export default defineConfig({
   },
   site: SITE_URL,
   cacheDir: "./.cache",
+  // Unpublished originals are for the local editor preview only.
+  server: { host: "127.0.0.1" },
   devToolbar: {
     enabled: false
   },
