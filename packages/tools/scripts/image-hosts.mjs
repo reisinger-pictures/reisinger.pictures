@@ -63,13 +63,18 @@ export function listFiles(root) {
   return out.sort();
 }
 
-function groupHash(paths) {
-  return createHash("sha256").update(paths.join("\n")).digest("hex");
+function groupHash(paths, group, headers) {
+  return createHash("sha256").update(JSON.stringify({
+    paths,
+    host: group.host,
+    project: group.project,
+    headers
+  })).digest("hex");
 }
 
 /**
  * Build one hardlinked staging tree per group from .imagedist, write a _headers
- * file into each tree and compare each group's path manifest with the previous
+ * file into each tree and compare each group's deployment fingerprint with the previous
  * state. Returns { manifest, changed } and writes them to outDir.
  */
 export function stageImageHosts({ sourceDir, outDir, statePath, hosts, headers }) {
@@ -107,7 +112,7 @@ export function stageImageHosts({ sourceDir, outDir, statePath, hosts, headers }
     }
     writeFileSync(join(groupDir, "_headers"), headers);
 
-    const hash = groupHash(groupFiles);
+    const hash = groupHash(groupFiles, group, headers);
     manifest.groups[name] = {
       host: group.host,
       project: group.project,

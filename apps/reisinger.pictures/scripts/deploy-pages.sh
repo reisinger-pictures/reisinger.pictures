@@ -4,7 +4,7 @@
 # =============================================================================
 # Usage (from apps/reisinger.pictures or via pnpm):
 #   ./scripts/deploy-pages.sh            build, stage, deploy changed image groups + website (main)
-#   ./scripts/deploy-pages.sh --preview  same image sync, then website on the preview branch
+#   ./scripts/deploy-pages.sh --preview  website preview only; changed image groups block deployment
 #   ./scripts/deploy-pages.sh --dry-run  build and stage, deploy nothing
 #
 # Every image group is a separate Cloudflare Pages project with its own
@@ -34,6 +34,22 @@ echo "== Verify image URL mapping =="
 node ../../packages/tools/scripts/verify-image-hosts.mjs
 
 CHANGED="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(".pagesdist/changed.json","utf8")).join(" "))')"
+
+# A preview shares production image domains. Never replace those snapshots
+# while the live website is still using its previous image generation.
+if [[ "$WEBSITE_BRANCH" == "preview" ]]; then
+  if [[ -n "$CHANGED" ]]; then
+    echo "Preview cannot publish changed image groups ($CHANGED) to production domains." >&2
+    echo "Use a production deployment only when ready to publish, or configure an isolated preview image CDN." >&2
+    exit 1
+  fi
+  if [[ "$DRY_RUN" == "1" ]]; then
+    echo "== Dry run: would deploy website preview only =="
+    exit 0
+  fi
+  pnpm exec wrangler pages deploy dist --project-name reisinger-pictures --branch preview --commit-dirty=true
+  exit 0
+fi
 
 if [[ "$DRY_RUN" == "1" ]]; then
   echo "== Dry run: would deploy image groups: ${CHANGED:-none} and then the website ($WEBSITE_BRANCH) =="

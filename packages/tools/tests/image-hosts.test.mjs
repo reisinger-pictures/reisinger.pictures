@@ -53,11 +53,22 @@ test("stageImageHosts hardlinks groups and reports only changed groups", () => {
   assert.match(readFileSync(join(out, "a", "_headers"), "utf8"), /X-Test: 1/);
 
   writeFileSync(state, JSON.stringify(first.manifest));
-  const second = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts, headers: "/*\n" });
+  const second = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts, headers: "/*\n  X-Test: 1\n" });
   assert.deepEqual(second.changed, []);
 
+  const headersChanged = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts, headers: "/*\n  X-Test: 2\n" });
+  assert.deepEqual(headersChanged.changed.sort(), ["a", "b"]);
+  writeFileSync(state, JSON.stringify(headersChanged.manifest));
+  const retargeted = loadImageHosts(writeConfig(dir, {
+    a: { prefixes: ["a"], host: "a.images.example.com", project: "p-a2" },
+    b: { prefixes: ["b"], host: "b2.images.example.com", project: "p-b" }
+  }));
+  const targetChanged = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts: retargeted, headers: "/*\n  X-Test: 2\n" });
+  assert.deepEqual(targetChanged.changed.sort(), ["a", "b"]);
+  writeFileSync(state, JSON.stringify(targetChanged.manifest));
+
   writeFileSync(join(source, "a1", "four.webp"), "new");
-  const third = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts, headers: "/*\n" });
+  const third = stageImageHosts({ sourceDir: source, outDir: out, statePath: state, hosts: retargeted, headers: "/*\n  X-Test: 2\n" });
   assert.deepEqual(third.changed, ["a"]);
 });
 
