@@ -59,8 +59,8 @@ importers:
         version: 1.9.19
     devDependencies:
       '@all-the.rest/astro-image-cdn':
-        specifier: 0.6.1
-        version: 0.6.1(@types/node@26.6.6)(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 0.6.2
+        version: 0.6.2(@types/node@26.6.6)(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@all-the.rest/astro-visual-cms':
         specifier: 0.1.3
         version: 0.1.3(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
@@ -184,8 +184,8 @@ importers:
 
 packages:
 
-  '@all-the.rest/astro-image-cdn@0.6.1':
-    resolution: {integrity: sha512-elT0ef6MCGmAIIltmp40A1lQ2BrjNxL6IdM0CeJs9nOJqczko0q94H1/B9nkcFupj1rhUdnJ8IHqiYzGA4MWrw==}
+  '@all-the.rest/astro-image-cdn@0.6.2':
+    resolution: {integrity: sha512-3gEbdOJAlZpgWhLkPV8SG9xwUxhLGJeZjojtbllEPqjLrC0Rm9gR6WJW3k4fS5n8zwEEutW9ymNC4X84U6p1CQ==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       astro: '>=7.4.0'
@@ -4218,7 +4218,7 @@ packages:
 
 snapshots:
 
-  '@all-the.rest/astro-image-cdn@0.6.1(@types/node@26.6.6)(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@all-the.rest/astro-image-cdn@0.6.2(@types/node@26.6.6)(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       astro: 7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       sharp: 0.35.6(@types/node@26.6.6)
