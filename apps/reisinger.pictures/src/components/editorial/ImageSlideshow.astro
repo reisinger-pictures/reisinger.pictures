@@ -64,13 +64,21 @@ const slideFrameClass = `max-h-[75vh] [&_img]:h-full [&_img]:w-auto [&_img]:max-
     data-initial={0}
     data-autoplay={autoplayMs || undefined}
     data-gallery="slideshow"
-    data-wheel="true"
+    data-wheel="focus"
     data-drag="true"
   >
     <CarouselControls total={images.length} itemLabel="Bild" showDots={progress} class="mb-4" />
 
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm mb-2 hidden [@media(hover:hover)]:inline-flex"
+      data-focus-track
+    >
+      Mit dem Mausrad blättern
+    </button>
+
     <div
-      class="carousel carousel-center carousel-horizontal w-full min-w-0 cursor-grab items-stretch snap-x snap-mandatory scroll-smooth overscroll-x-contain overflow-x-auto active:cursor-grabbing motion-reduce:scroll-auto"
+      class="carousel carousel-center carousel-horizontal w-full min-w-0 cursor-grab items-stretch snap-x snap-mandatory scroll-smooth overscroll-x-contain overflow-x-auto active:cursor-grabbing motion-reduce:scroll-auto focus:outline-2 focus:outline-offset-2 focus:outline-primary"
       role="region"
       aria-label={label}
       aria-roledescription="Bilderstrecke"
