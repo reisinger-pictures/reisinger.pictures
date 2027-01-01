@@ -165,3 +165,6 @@ ui-review.*/
 **/.dev.vars
 **/.env
 **/.env.*
+
+# Lokale Bestandsaufnahme möglicher Blog-Kandidaten (nicht committen)
+/blog-kandidaten-2026.md
