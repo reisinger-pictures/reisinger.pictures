@@ -14,6 +14,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Known Cloudflare CLI banner (cf migration notice) — silence it in deploy logs.
+export WRANGLER_HIDE_BANNER=true
+
 DRY_RUN=0
 WEBSITE_BRANCH="main"
 for arg in "$@"; do
