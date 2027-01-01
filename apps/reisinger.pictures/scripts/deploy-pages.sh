@@ -62,7 +62,8 @@ fi
 WRANGLER=(pnpm exec wrangler)
 PROJECTS="$("${WRANGLER[@]}" pages project list 2>/dev/null || true)"
 
-for GROUP in $CHANGED; do
+deploy_group() {
+  local GROUP="$1" PROJECT
   PROJECT="$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('.pagesdist/manifest.json','utf8')).groups['$GROUP'].project)")"
   if [[ ! "$PROJECTS" =~ (^|[^a-z0-9-])"$PROJECT"([^a-z0-9-]|$) ]]; then
     echo "== Create Pages project $PROJECT =="
@@ -70,6 +71,32 @@ for GROUP in $CHANGED; do
   fi
   echo "== Deploy image group $GROUP -> $PROJECT =="
   "${WRANGLER[@]}" pages deploy ".pagesdist/$GROUP" --project-name "$PROJECT" --branch main --commit-dirty=true
+}
+
+# Limit uploads to four independent projects. Drain each batch before failing
+# so no failed upload or project creation can advance state or publish the site.
+LOG_DIR="$(mktemp -d)"
+trap 'rm -rf "$LOG_DIR"' EXIT
+read -r -a changed_groups <<< "$CHANGED"
+for ((start=0; start<${#changed_groups[@]}; start+=4)); do
+  batch=("${changed_groups[@]:start:4}")
+  pids=()
+  for group in "${batch[@]}"; do
+    deploy_group "$group" >"$LOG_DIR/$group.log" 2>&1 &
+    pids+=("$!")
+  done
+
+  failed=()
+  for i in "${!pids[@]}"; do
+    group="${batch[i]}"
+    wait "${pids[i]}" || failed+=("$group")
+    echo "== Image group $group log =="
+    cat "$LOG_DIR/$group.log"
+  done
+  if (( ${#failed[@]} )); then
+    echo "Failed image groups: ${failed[*]}" >&2
+    exit 1
+  fi
 done
 
 echo "== Save image group state =="
