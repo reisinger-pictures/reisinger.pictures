@@ -53,13 +53,21 @@ const imageSizeModifiers = {
     data-total={posts.length}
     data-batch={batchSize}
     data-initial={initialIndex}
-    data-wheel="true"
+    data-wheel="focus"
     data-drag="true"
   >
     <CarouselControls total={posts.length} itemLabel="Portfolio-Beitrag" showDots={false} class="mb-4" />
 
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm mb-2 hidden [@media(hover:hover)]:inline-flex"
+      data-focus-track
+    >
+      Mit dem Mausrad blättern
+    </button>
+
     <div
-      class="carousel carousel-center carousel-horizontal w-full min-w-0 cursor-grab snap-x snap-mandatory scroll-smooth overscroll-x-contain overflow-x-auto active:cursor-grabbing motion-reduce:scroll-auto"
+      class="carousel carousel-center carousel-horizontal w-full min-w-0 cursor-grab snap-x snap-mandatory scroll-smooth overscroll-x-contain overflow-x-auto active:cursor-grabbing motion-reduce:scroll-auto focus:outline-2 focus:outline-offset-2 focus:outline-primary"
       role="region"
       aria-label={ariaLabel}
       aria-roledescription="Karussell"

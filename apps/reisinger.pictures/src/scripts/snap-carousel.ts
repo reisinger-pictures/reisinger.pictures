@@ -40,7 +40,8 @@ export function initSnapCarousels(): void {
     const total = Math.max(1, Number(root.dataset.total) || 1);
     const initialIndex = Math.max(0, Math.min(Number(root.dataset.initial) || 0, total - 1));
     const batchSize = Math.max(1, Number(root.dataset.batch) || 1);
-    const enableWheel = root.dataset.wheel === "true";
+    const focusWheel = root.dataset.wheel === "focus";
+    const enableWheel = focusWheel || root.dataset.wheel === "true";
     const enableDrag = root.dataset.drag === "true";
     const autoplayInterval = Number(root.dataset.autoplay) || 0;
 
@@ -186,7 +187,13 @@ export function initSnapCarousels(): void {
     track.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
-      if (event.key === "ArrowLeft") {
+      if (focusWheel && event.key === "Escape") {
+        // Return focus to the activating button so keyboard users keep a
+        // visible focus reference instead of losing it to <body>.
+        const focusButton = root.querySelector<HTMLElement>("[data-focus-track]");
+        if (focusButton) focusButton.focus();
+        if (document.activeElement !== focusButton) track.blur();
+      } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         scrollToSlide(activeIndex - 1);
       } else if (event.key === "ArrowRight") {
@@ -219,18 +226,22 @@ export function initSnapCarousels(): void {
     }
 
     if (enableWheel) {
-      // Wheel/trackpad scrolling moves exactly one card per gesture. At the
-      // first/last card the event is left to the page so vertical scrolling
-      // can continue normally.
-      const unlockWheelLater = () => {
+      // Clicking an image opens PhotoSwipe, so provide a separate focus target.
+      root.querySelector("[data-focus-track]")?.addEventListener("click", () => track.focus());
+
+      // Allow sustained vertical scrolling through slideshows. Other gestures
+      // still wait for a pause so trackpad momentum doesn't skip cards.
+      const unlockWheelLater = (delay: number) => {
         window.clearTimeout(wheelUnlockTimer);
-        wheelUnlockTimer = window.setTimeout(() => { wheelLocked = false; }, 240);
+        wheelUnlockTimer = window.setTimeout(() => { wheelLocked = false; }, delay);
       };
 
       root.addEventListener("wheel", (event) => {
         if (event.ctrlKey || event.metaKey) return;
 
-        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        if (focusWheel && (document.activeElement !== track || horizontal || event.shiftKey)) return;
+        const delta = horizontal ? event.deltaX : event.deltaY;
         if (delta === 0) return;
 
         const direction = delta > 0 ? 1 : -1;
@@ -239,13 +250,13 @@ export function initSnapCarousels(): void {
 
         event.preventDefault();
         if (wheelLocked) {
-          unlockWheelLater();
+          if (!focusWheel) unlockWheelLater(240);
           return;
         }
 
         wheelLocked = true;
         scrollToSlide(targetIndex);
-        unlockWheelLater();
+        unlockWheelLater(focusWheel ? 450 : 240);
       }, { passive: false });
     }
 
