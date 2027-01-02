@@ -15,9 +15,18 @@ interface Props {
 
 const { images, layout = GalleryLayout.Presentation } = Astro.props;
 
-// The last image of an odd-count presentation gallery is promoted to the full
-// content width to avoid an orphan half-tile. Resolve the native dimensions so
-// that promotion only happens for landscape photos (rules/10-ui-review-findings.md §2).
+// Span only at breakpoints where the gallery has exactly two columns.
+const lastRowClass = {
+  [GalleryLayout.Presentation]: "xl:col-span-2",
+  [GalleryLayout.Overview]: "sm:max-2xl:col-span-2",
+  [GalleryLayout.Sport]: "col-span-2",
+  [GalleryLayout.Full]: "",
+  [GalleryLayout.Thumbnails]: "",
+}[layout];
+const lastRowSizes = layout === GalleryLayout.Overview
+  ? { ...GALLERY_BREAKPOINTS[GalleryLayout.Full], "2xl": 3 }
+  : GALLERY_BREAKPOINTS[GalleryLayout.Full];
+
 const dimensions = await Promise.all(images.map(async (entry) =>
   typeof entry === "string"
     ? await loadImage(entry)
@@ -29,18 +38,17 @@ const dimensions = await Promise.all(images.map(async (entry) =>
     const isString = typeof entry === "string";
     const isLast = idx === images.length - 1;
     const { width, height } = dimensions[idx];
-    const isLandscape = width >= height;
     // Keep the EXIF overlay on the photo by sizing the whole tile, not just the image.
     const containedMaxWidth = `min(100%, calc(80vh * ${width} / ${height}))`;
-    const promoted = isLast && idx % 2 === 0 && layout === GalleryLayout.Presentation && isLandscape;
+    const promoted = isLast && images.length % 2 === 1 && lastRowClass;
     return (
-      <div class:list={["mx-auto w-full min-w-0", promoted && "xl:col-span-2"]} style={{ maxWidth: containedMaxWidth }}>
+      <div class:list={["mx-auto w-full min-w-0", promoted]} style={{ maxWidth: containedMaxWidth }}>
         <ResponsiveImage
           name={isString ? entry : undefined}
           image={isString ? undefined : entry}
           showInfo={isString}
-          sizeModifiers={GALLERY_BREAKPOINTS[promoted ? GalleryLayout.Full : layout]}
-          sizes={layout === GalleryLayout.Sport ? SPORT_GALLERY_SIZES : undefined}
+          sizeModifiers={promoted ? lastRowSizes : GALLERY_BREAKPOINTS[layout]}
+          sizes={!promoted && layout === GalleryLayout.Sport ? SPORT_GALLERY_SIZES : undefined}
         />
       </div>);
   })}
